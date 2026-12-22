@@ -2,7 +2,7 @@ import type { ErrorCode, ErrorResponse } from '@patisco/shared'
 import type { Context } from 'hono'
 import { routePath } from 'hono/route'
 
-type ErrorStatus = 400 | 404 | 500 | 503
+type ErrorStatus = 400 | 404 | 409 | 413 | 422 | 500 | 503
 
 export function errorResponse(
   c: Context,

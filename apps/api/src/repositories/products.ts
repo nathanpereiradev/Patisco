@@ -128,7 +128,7 @@ export async function listProducts(db: D1Database, query: ListProductsQuery) {
   }
 }
 
-interface OptionRow {
+export interface OptionRow {
   group_id: string
   group_name: string
   min_select: number
@@ -141,7 +141,7 @@ interface OptionRow {
   option_sort_order: number
 }
 
-function toOptionGroups(rows: OptionRow[]): ProductOptionGroup[] {
+export function toOptionGroups(rows: OptionRow[]): ProductOptionGroup[] {
   const groups = new Map<string, ProductOptionGroup>()
   for (const row of rows) {
     let group = groups.get(row.group_id)
@@ -168,6 +168,16 @@ function toOptionGroups(rows: OptionRow[]): ProductOptionGroup[] {
   return [...groups.values()]
 }
 
+export const OPTION_COLUMNS = `
+  g.id AS group_id, g.name AS group_name, g.min_select, g.max_select, g.required,
+  g.sort_order AS group_sort_order, o.id AS option_id, o.name AS option_name,
+  o.price_delta_cents, o.sort_order AS option_sort_order`
+
+/** Só opções ativas; o grupo sem nenhuma continua aparecendo. */
+export const OPTION_FROM = `
+  FROM product_option_groups g
+  LEFT JOIN product_options o ON o.group_id = g.id AND o.is_active = 1`
+
 export async function findProduct(db: D1Database, id: string): Promise<ProductDetail | null> {
   const [products, options] = await db.batch([
     db
@@ -178,11 +188,7 @@ export async function findProduct(db: D1Database, id: string): Promise<ProductDe
       .bind(id),
     db
       .prepare(
-        `SELECT g.id AS group_id, g.name AS group_name, g.min_select, g.max_select, g.required,
-           g.sort_order AS group_sort_order, o.id AS option_id, o.name AS option_name,
-           o.price_delta_cents, o.sort_order AS option_sort_order
-         FROM product_option_groups g
-         LEFT JOIN product_options o ON o.group_id = g.id AND o.is_active = 1
+        `SELECT ${OPTION_COLUMNS} ${OPTION_FROM}
          WHERE g.product_id = ?
          ORDER BY g.sort_order, g.id, o.sort_order, o.id`,
       )

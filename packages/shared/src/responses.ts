@@ -6,6 +6,7 @@ import {
   storeDetailSchema,
   storeSummarySchema,
 } from './catalog'
+import { orderConfirmationSchema } from './orders'
 
 export const paginationMetaSchema = z.object({
   page: z.int().positive(),
@@ -23,6 +24,14 @@ export const paginatedSchema = <T extends z.ZodType>(item: T) =>
 export const errorCodeSchema = z.enum([
   'validation_error',
   'not_found',
+  'payload_too_large',
+  'store_closed',
+  'fulfillment_unavailable',
+  'product_unavailable',
+  'invalid_options',
+  'schedule_required',
+  'schedule_invalid',
+  'below_minimum_order',
   'internal_error',
   'service_unavailable',
 ])
@@ -45,3 +54,11 @@ export const storesResponseSchema = paginatedSchema(storeSummarySchema)
 export const storeResponseSchema = successSchema(storeDetailSchema)
 export const productsResponseSchema = paginatedSchema(productSummarySchema)
 export const productResponseSchema = successSchema(productDetailSchema)
+export const createOrderResponseSchema = successSchema(
+  z.object({
+    order: orderConfirmationSchema,
+    whatsapp_url: z.url(),
+    whatsapp_message: z.string().min(1),
+  }),
+)
+export type CreateOrderResponse = z.infer<typeof createOrderResponseSchema>
