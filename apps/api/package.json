@@ -1,0 +1,28 @@
+{
+  "name": "@patisco/api",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:seed:local": "wrangler d1 execute DB --local --yes --file seeds/local.sql"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.9.2",
+    "@patisco/shared": "workspace:*",
+    "hono": "^5.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.0.0",
+    "@cloudflare/workers-types": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.170.0"
+  }
+}

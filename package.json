@@ -1,0 +1,27 @@
+{
+  "name": "patisco",
+  "version": "0.1.0-beta.1",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "pnpm -r --parallel run typecheck",
+    "test": "pnpm -r --parallel run test",
+    "build": "pnpm -r --parallel run build",
+    "dev:api": "pnpm --filter @patisco/api run dev",
+    "dev:web": "pnpm --filter @patisco/web run dev",
+    "db:migrate:local": "pnpm --filter @patisco/api run db:migrate:local",
+    "db:seed:local": "pnpm --filter @patisco/api run db:seed:local"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.0.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.70.0"
+  }
+}

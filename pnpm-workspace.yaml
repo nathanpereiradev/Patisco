@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Só estes pacotes podem rodar script de instalação (baixam o próprio binário).
+allowBuilds:
+  esbuild: true
+  workerd: true
