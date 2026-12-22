@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@12.18.0",
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.2"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
@@ -14,12 +14,14 @@
     "build": "pnpm -r --parallel run build",
     "dev:api": "pnpm --filter @patisco/api run dev",
     "dev:web": "pnpm --filter @patisco/web run dev",
+    "preview:web": "pnpm --filter @patisco/web run preview",
     "db:migrate:local": "pnpm --filter @patisco/api run db:migrate:local",
     "db:seed:local": "pnpm --filter @patisco/api run db:seed:local"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
     "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.0.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.70.0"
