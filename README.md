@@ -7,9 +7,7 @@
 
 Marketplace de bairro para comidas de pet: bolos de aniversário e encomendas sob medida, petiscos naturais, alimentação natural e ofertas de ração de pet shops próximos.
 
-**Versão atual do Beta do MVP: `v0.2.0-beta.1`**, concluída. O pedido vai do começo ao fim: montar o bolo, juntar na sacola, finalizar e enviar para a loja pelo WhatsApp.
-
-**Em desenvolvimento: `v0.3.0-beta.1`**, o painel da loja. A Parte 1 está concluída: login, API protegida e fotos no R2. Falta a Parte 2, com as telas. Tudo roda localmente; ainda não há versão publicada na internet.
+**Versão atual do Beta do MVP: `v0.3.0-beta.1`**, concluída. O tutor encomenda pela vitrine, e a loja cuida de tudo no próprio painel: pedidos, cardápio com fotos, dados da loja e QR Code para divulgar. Tudo roda localmente; ainda não há versão publicada na internet.
 
 Domínio previsto: `patisco.com.br`
 
@@ -36,7 +34,7 @@ O Patisco é um PWA pensado primeiro para o celular, instalável sem loja de apl
 ```text
 Patisco/
 ├─ apps/
-│  ├─ web/            vitrine PWA em React + Vite
+│  ├─ web/            vitrine PWA e painel da loja em React + Vite
 │  └─ api/            API pública, de pedidos e do painel, migrations e seed do D1
 ├─ packages/
 │  └─ shared/         esquemas Zod, tipos e regras comuns
@@ -61,7 +59,8 @@ Patisco/
 - Cálculo do pedido, validação de opções e mensagem de WhatsApp em funções puras, usadas pela API e pela vitrine
 - [Vitrine PWA](apps/web/src) ligada à API: descoberta, ofertas, busca, loja e produto
 - Montador de encomenda, sacola, checkout e confirmação com WhatsApp
-- 493 testes automatizados: 162 em `packages/shared`, 215 em `apps/api` e 116 em `apps/web`
+- [Painel da loja](apps/web/src/pages/merchant): entrada, cadastro, pedidos, cardápio, configurações e QR Code
+- 535 testes automatizados: 162 em `packages/shared`, 215 em `apps/api` e 158 em `apps/web`
 - CI com lint, typecheck, testes e build em todo PR para a `main`
 
 ## Rodar localmente
@@ -83,7 +82,7 @@ pnpm dev:web
 
 A vitrine abre em `http://localhost:5173` e repassa `/api` para a API, em `http://localhost:8787`. O seed traz lojas fictícias e pode ser aplicado de novo sem duplicar nada.
 
-Lojistas do seed, **só para desenvolvimento local** (a senha é pública, nunca aplique o seed em produção):
+O painel fica em `http://localhost:5173/entrar`. Lojistas do seed, **só para desenvolvimento local** (a senha é pública, nunca aplique o seed em produção):
 
 | E-mail | Senha | Loja |
 |---|---|---|
@@ -99,7 +98,7 @@ Lojistas do seed, **só para desenvolvimento local** (a senha é pública, nunca
 | `pnpm dev:web` | Vitrine em `http://localhost:5173`, sem service worker |
 | `pnpm preview:web` | Último build em `http://localhost:4173`, com PWA e service worker |
 
-Para apontar a vitrine para outra API, copie `apps/web/.env.example` para `apps/web/.env` e preencha `VITE_API_BASE_URL`. Para trocar as origens do CORS e do painel, copie `apps/api/.env.example` para `apps/api/.env`. Para recomeçar o banco e as fotos locais, pare a API e apague `apps/api/.wrangler/state`.
+Para apontar a vitrine para outra API, copie `apps/web/.env.example` para `apps/web/.env` e preencha `VITE_API_BASE_URL`; as fotos passam a vir de lá também. Para trocar as origens do CORS e do painel, copie `apps/api/.env.example` para `apps/api/.env`. Para recomeçar o banco e as fotos locais, pare a API e apague `apps/api/.wrangler/state`.
 
 ## Vitrine
 
@@ -138,6 +137,27 @@ O que fica no aparelho:
 - A sacola não guarda preço: ele é conferido na API sempre que ela abre. Dado corrompido ou de versão antiga é descartado.
 - O envio fica bloqueado, com o motivo na tela, enquanto os preços carregam, se um item saiu do cardápio ou mudou de opção, se a loja está fechada ou se falta valor para o pedido mínimo.
 - Se a conexão cair durante o envio, a tela avisa que o pedido pode ter sido registrado e orienta a falar com a loja. O app nunca reenvia sozinho.
+
+## Painel da loja
+
+| Endereço | Tela |
+|---|---|
+| `/entrar` | Entrar com e-mail e senha |
+| `/entrar/cadastro` | Criar a conta e a loja, com prévia do endereço da vitrine |
+| `/painel` | Pedidos, com filtro em `?status=` |
+| `/painel/cardapio` | Produtos ativos e inativos, com busca e filtro em `?mostrar=` |
+| `/painel/cardapio/novo`, `/painel/cardapio/:id` | Criar e editar produto |
+| `/painel/loja` | Dados da loja e divulgação |
+
+O link "Sou lojista", no rodapé da vitrine, leva para lá. As telas do painel ficam em um arquivo à parte, para não pesar na abertura da vitrine; o service worker o guarda depois, em segundo plano, com o resto do app.
+
+- **Sessão:** o painel só aparece depois que `GET /api/merchant/auth/me` responde. Se a sessão terminar no meio do uso, a pessoa entra de novo e volta à mesma tela; o produto que estava editando é recuperado, porque o rascunho fica em memória até recarregar.
+- **No aparelho:** o `localStorage` guarda só a marca `patisco-lojista`, sem dado pessoal, que decide para onde vai o link da vitrine. Pedidos e clientes ficam em memória e são apagados ao sair.
+- **Pedidos:** os botões seguem [`order-status.ts`](packages/shared/src/order-status.ts). Cancelar pede confirmação. Se o pedido mudou em outra aba, a lista se atualiza e avisa. A lista não se atualiza sozinha enquanto a tela fica parada: use Atualizar.
+- **Cardápio:** a edição envia só o que mudou e mantém o `id` de grupos e opções. Produto que já tem pedido não é excluído; o mesmo diálogo oferece desativar.
+- **Fotos:** JPEG, PNG ou WebP de até 3 MB, conferidos no navegador e de novo na API. A foto só vale depois de salvar o produto ou a loja. Sem foto, ou se ela falhar, a vitrine mostra o desenho da categoria.
+- **Divulgação:** copiar o link, abrir a vitrine e baixar o QR Code em SVG, gerado no próprio navegador. Ele aponta para o endereço em que o painel está aberto: gere o que vai ser impresso no site publicado.
+- **Loja em análise ou pausada:** o painel funciona inteiro, com aviso no topo, mas a vitrine dela não abre para o público.
 
 ## API pública
 
@@ -283,7 +303,7 @@ O escopo de cada versão é uma proposta e pode mudar.
 | `v0.0.1-alpha` | Fundação: regras, benchmark, guia visual e marca | Concluída |
 | `v0.1.0-beta.1` | Monorepo, banco D1, API pública e vitrine PWA com três temas, descoberta local, loja e produto | Concluída |
 | `v0.2.0-beta.1` | Montagem da encomenda, sacola e pedido estruturado no WhatsApp | Concluída |
-| `v0.3.0-beta.1` | Painel da loja: login, cardápio, imagens no R2, agenda e pedidos | Em desenvolvimento: Parte 1 (API, login e R2) concluída; Parte 2 (telas) a fazer |
+| `v0.3.0-beta.1` | Painel da loja: login, cardápio, imagens no R2, pedidos, configurações e QR Code | Concluída |
 | `v0.4.0-beta.1` | Conta, perfil do pet e administração | Planejada |
 | `v0.5.0-beta` | Pagamento, status do pedido, notificações, avaliações e filtros por porte e idade | Planejada |
 | `v0.9.0-beta` | Piloto com lojas reais, segurança, acessibilidade e desempenho | Planejada |

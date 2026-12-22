@@ -180,6 +180,18 @@
     }
   }
 
+  /* No painel, em tela larga, o tema fica no pé do menu lateral: o menu nasce dali. */
+  @media (width >= 48rem) {
+    .panel-tools .menu {
+      inset: auto auto 72px max(24px, calc((100vw - 1120px) / 2 + 24px));
+      transform-origin: bottom left;
+    }
+  }
+
+  .switch-thumb {
+    transition: transform var(--dur-press) var(--ease-out);
+  }
+
   .sheet {
     position: fixed;
     inset: auto 0 0;
@@ -355,12 +367,15 @@
   }
 
   /* Ação por teclado não anima. */
-  :root[data-input='keyboard'] :is(.sheet, .menu, .pressable, .cart-bar, .notice, .swap > *),
+  :root[data-input='keyboard'] :is(.sheet, .menu, .pressable, .cart-bar, .notice, .switch-thumb, .swap > *),
   :root[data-input='keyboard'] .sheet::backdrop {
     transition: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .switch-thumb {
+      transition: none;
+    }
     .pressable:active,
     .cart-bar:active,
     .swap > [data-hidden='true'] {

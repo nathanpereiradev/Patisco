@@ -25,7 +25,14 @@ export function Message({ title, children, icon, actions, heading: Heading = 'h2
   )
 }
 
-export function ErrorMessage({ error, onRetry }: { error: unknown; onRetry: () => void }) {
+interface ErrorMessageProps {
+  error: unknown
+  onRetry: () => void
+  /** Quem não respondeu, para telas que não são a vitrine. */
+  what?: string
+}
+
+export function ErrorMessage({ error, onRetry, what }: ErrorMessageProps) {
   const offline = error instanceof ApiError && error.kind === 'offline'
   return (
     <div role="alert">
@@ -40,8 +47,10 @@ export function ErrorMessage({ error, onRetry }: { error: unknown; onRetry: () =
         }
       >
         {offline
-          ? 'Preços e ofertas mudam, então só mostramos com conexão. Confira o Wi-Fi ou os dados móveis.'
-          : 'As lojas não responderam agora. Espere um instante e tente de novo.'}
+          ? what
+            ? 'O painel só abre com conexão. Confira o Wi-Fi ou os dados móveis.'
+            : 'Preços e ofertas mudam, então só mostramos com conexão. Confira o Wi-Fi ou os dados móveis.'
+          : `${what ?? 'As lojas não responderam'} agora. Espere um instante e tente de novo.`}
       </Message>
     </div>
   )

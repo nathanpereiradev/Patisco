@@ -12,11 +12,11 @@ import {
 } from '@patisco/shared'
 import type { z } from 'zod'
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
 const TIMEOUT_MS = 15_000
 const ORDER_TIMEOUT_MS = 30_000
 
-export type ApiErrorKind = 'offline' | 'not_found' | 'unavailable'
+export type ApiErrorKind = 'offline' | 'not_found' | 'unavailable' | 'refused'
 
 export class ApiError extends Error {
   readonly kind: ApiErrorKind
@@ -38,7 +38,7 @@ async function get<Schema extends z.ZodType>(
   let response: Response
   let body: unknown
   try {
-    response = await fetch(`${BASE_URL}/api${path}`, {
+    response = await fetch(`${API_BASE_URL}/api${path}`, {
       signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT_MS)]),
       headers: { accept: 'application/json' },
     })
@@ -96,7 +96,7 @@ export async function createOrder(input: CreateOrderInput): Promise<CreateOrderR
   let response: Response
   let body: unknown
   try {
-    response = await fetch(`${BASE_URL}/api/orders`, {
+    response = await fetch(`${API_BASE_URL}/api/orders`, {
       method: 'POST',
       signal: AbortSignal.timeout(ORDER_TIMEOUT_MS),
       headers: { accept: 'application/json', 'content-type': 'application/json' },
