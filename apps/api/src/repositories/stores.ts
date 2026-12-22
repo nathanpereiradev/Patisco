@@ -16,7 +16,7 @@ import {
 } from './filters'
 import { CATALOG_PRODUCT_COLUMNS, toCatalogProduct, type CatalogProductRow } from './products'
 
-interface StoreRow {
+export interface StoreRow {
   id: string
   slug: string
   name: string
@@ -35,7 +35,7 @@ interface StoreRow {
   cover_url: string | null
 }
 
-const STORE_COLUMNS = `
+export const STORE_COLUMNS = `
   s.id, s.slug, s.name, s.kind, s.short_description, s.city, s.neighborhood, s.delivery_enabled,
   s.pickup_enabled, s.delivery_fee_cents, s.min_order_cents, s.order_lead_time_hours, s.is_open,
   s.is_featured, s.logo_url, s.cover_url`
@@ -47,7 +47,7 @@ const ORDER_BY: Record<StoreSort, string> = {
   delivery_fee: 's.delivery_enabled DESC, s.delivery_fee_cents, s.search_text, s.id',
 }
 
-function toStoreSummary(row: StoreRow): StoreSummary {
+export function toStoreSummary(row: StoreRow): StoreSummary {
   return {
     id: row.id,
     slug: row.slug,

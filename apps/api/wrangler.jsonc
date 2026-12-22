@@ -4,8 +4,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "vars": {
-    // Origens liberadas no CORS, separadas por vírgula.
-    "ALLOWED_ORIGINS": "http://localhost:5173"
+    // Origens liberadas no CORS e na proteção CSRF do painel, separadas por vírgula.
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173"
   },
   "d1_databases": [
     {
@@ -15,10 +15,12 @@
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
+  ],
+  "r2_buckets": [
+    {
+      // Fotos das lojas. Nome para uso local: o bucket real entra na configuração do deploy.
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "patisco-media-local"
+    }
   ]
-  // R2: descomentar junto com o upload de imagens no painel do lojista.
-  // O D1 guarda só a chave e os metadados da imagem.
-  // ,"r2_buckets": [
-  //   { "binding": "IMAGES", "bucket_name": "patisco-images-local" }
-  // ]
 }

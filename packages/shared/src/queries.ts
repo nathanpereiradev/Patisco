@@ -27,6 +27,12 @@ const dietaryParam = z
   .transform((value) => [...new Set([value].flat().flatMap((item) => item.split(',')))])
   .pipe(z.array(dietaryTagSchema))
 
+/** Paginação de toda listagem. */
+export const pageParams = {
+  page: integerParam(MAX_PAGE).default(1),
+  limit: integerParam(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+}
+
 const filterParams = {
   q: searchTerms.optional(),
   city: normalizedText.optional(),
@@ -39,8 +45,7 @@ const filterParams = {
     .enum(['true', 'false'])
     .transform((value) => value === 'true')
     .default(false),
-  page: integerParam(MAX_PAGE).default(1),
-  limit: integerParam(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
+  ...pageParams,
 }
 
 export const storeSortSchema = z.enum(['featured', 'name', 'delivery_fee'])

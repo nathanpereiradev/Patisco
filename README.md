@@ -7,7 +7,9 @@
 
 Marketplace de bairro para comidas de pet: bolos de aniversário e encomendas sob medida, petiscos naturais, alimentação natural e ofertas de ração de pet shops próximos.
 
-**Versão atual do Beta do MVP: `v0.2.0-beta.1`**, concluída. O pedido vai do começo ao fim: montar o bolo, juntar na sacola, finalizar e enviar para a loja pelo WhatsApp. Tudo roda localmente; ainda não há versão publicada na internet.
+**Versão atual do Beta do MVP: `v0.2.0-beta.1`**, concluída. O pedido vai do começo ao fim: montar o bolo, juntar na sacola, finalizar e enviar para a loja pelo WhatsApp.
+
+**Em desenvolvimento: `v0.3.0-beta.1`**, o painel da loja. A Parte 1 está concluída: login, API protegida e fotos no R2. Falta a Parte 2, com as telas. Tudo roda localmente; ainda não há versão publicada na internet.
 
 Domínio previsto: `patisco.com.br`
 
@@ -35,7 +37,7 @@ O Patisco é um PWA pensado primeiro para o celular, instalável sem loja de apl
 Patisco/
 ├─ apps/
 │  ├─ web/            vitrine PWA em React + Vite
-│  └─ api/            API pública e de pedidos, migrations e seed do D1
+│  └─ api/            API pública, de pedidos e do painel, migrations e seed do D1
 ├─ packages/
 │  └─ shared/         esquemas Zod, tipos e regras comuns
 ├─ brand/             logo e favicon em SVG
@@ -53,19 +55,18 @@ Patisco/
 - [Benchmark e referências](docs/benchmark-e-referencias.md)
 - [Marca em SVG](brand/)
 - Contratos compartilhados em [`packages/shared`](packages/shared/src)
-- Banco D1 com o [catálogo](apps/api/migrations/0001_catalogo_inicial.sql) e os [pedidos](apps/api/migrations/0002_pedidos.sql)
+- Banco D1 com o [catálogo](apps/api/migrations/0001_catalogo_inicial.sql), os [pedidos](apps/api/migrations/0002_pedidos.sql) e os [lojistas e sessões](apps/api/migrations/0003_lojistas_e_sessoes.sql)
 - API pública de leitura da vitrine e criação de pedidos
+- API do painel da loja: conta, sessão, dados da loja, cardápio, pedidos e envio de fotos para o R2
 - Cálculo do pedido, validação de opções e mensagem de WhatsApp em funções puras, usadas pela API e pela vitrine
 - [Vitrine PWA](apps/web/src) ligada à API: descoberta, ofertas, busca, loja e produto
 - Montador de encomenda, sacola, checkout e confirmação com WhatsApp
-- 328 testes automatizados: 90 em `packages/shared`, 130 em `apps/api` e 108 em `apps/web`
+- 493 testes automatizados: 162 em `packages/shared`, 215 em `apps/api` e 116 em `apps/web`
 - CI com lint, typecheck, testes e build em todo PR para a `main`
-
-O binding do R2 está comentado no `wrangler.jsonc`, à espera do upload de imagens.
 
 ## Rodar localmente
 
-Precisa de Node 22.22.2 ou mais novo e pnpm 12. Não precisa de conta na Cloudflare: o banco roda na sua máquina.
+Precisa de Node 22.22.2 ou mais novo e pnpm 12. Não precisa de conta na Cloudflare: o banco e as fotos ficam na sua máquina.
 
 ```powershell
 pnpm install
@@ -82,16 +83,23 @@ pnpm dev:web
 
 A vitrine abre em `http://localhost:5173` e repassa `/api` para a API, em `http://localhost:8787`. O seed traz lojas fictícias e pode ser aplicado de novo sem duplicar nada.
 
+Lojistas do seed, **só para desenvolvimento local** (a senha é pública, nunca aplique o seed em produção):
+
+| E-mail | Senha | Loja |
+|---|---|---|
+| `nuvem@lojista.example` | `patisco-local-dev` | Confeitaria Rabo de Nuvem |
+| `torto@lojista.example` | `patisco-local-dev` | Quintal do Biscoito Torto |
+
 | Comando | O que faz |
 |---|---|
 | `pnpm lint` | ESLint em todo o repositório |
 | `pnpm typecheck` | TypeScript em todos os pacotes |
-| `pnpm test` | Todos os testes; os da API usam um D1 próprio |
+| `pnpm test` | Todos os testes; os da API usam um D1 e um R2 próprios |
 | `pnpm build` | Build de todos os pacotes, sem publicar |
 | `pnpm dev:web` | Vitrine em `http://localhost:5173`, sem service worker |
 | `pnpm preview:web` | Último build em `http://localhost:4173`, com PWA e service worker |
 
-Para apontar a vitrine para outra API, copie `apps/web/.env.example` para `apps/web/.env` e preencha `VITE_API_BASE_URL`. Para trocar as origens do CORS, copie `apps/api/.env.example` para `apps/api/.env`. Para recomeçar o banco local, pare a API e apague `apps/api/.wrangler/state`.
+Para apontar a vitrine para outra API, copie `apps/web/.env.example` para `apps/web/.env` e preencha `VITE_API_BASE_URL`. Para trocar as origens do CORS e do painel, copie `apps/api/.env.example` para `apps/api/.env`. Para recomeçar o banco e as fotos locais, pare a API e apague `apps/api/.wrangler/state`.
 
 ## Vitrine
 
@@ -142,6 +150,7 @@ O que fica no aparelho:
 | `GET /api/products` | Produtos, com filtros e paginação |
 | `GET /api/products/:id` | Produto com grupos e opções de personalização |
 | `POST /api/orders` | Pedido criado, com mensagem e link de WhatsApp |
+| `GET /api/media/stores/<loja>/<uuid>.<ext>` | Foto da loja ou do produto |
 
 As duas listagens aceitam os mesmos filtros:
 
@@ -211,7 +220,59 @@ A resposta é `201` com `{ data: { order, whatsapp_url, whatsapp_message } }`.
 | 413 | `payload_too_large` |
 | 422 | `fulfillment_unavailable`, `product_unavailable`, `invalid_options`, `schedule_required`, `schedule_invalid`, `below_minimum_order` |
 
-Não há rota para ler pedidos: ela exporia telefone e endereço, e só entra com o login da loja, na `v0.3.0-beta.1`. Antes de publicar a API, ainda faltam limite de requisições e proteção no servidor contra pedido enviado em dobro; hoje só a tela trava o segundo toque.
+Não há rota pública para ler pedidos, porque ela exporia telefone e endereço: só a própria loja os lê, pelo painel.
+
+## API do painel da loja
+
+| Rota | O que faz |
+|---|---|
+| `POST /api/merchant/auth/register` | Cria a conta e a loja, `pending` e fechada, e abre a sessão |
+| `POST /api/merchant/auth/login` | Abre a sessão |
+| `POST /api/merchant/auth/logout` | Revoga a sessão |
+| `GET /api/merchant/auth/me` | Usuário e resumo da loja |
+| `GET`, `PATCH /api/merchant/store` | Dados e configurações da loja |
+| `GET`, `POST /api/merchant/products` | Cardápio com inativos (`is_active`, `category`, `page`, `limit`) e criação |
+| `GET`, `PATCH`, `DELETE /api/merchant/products/:id` | Produto com selos, grupos e opções |
+| `GET /api/merchant/orders` | Pedidos com itens e contato (`status`, `page`, `limit`), do mais novo ao mais antigo |
+| `PATCH /api/merchant/orders/:id/status` | Muda o status do pedido |
+| `POST /api/merchant/uploads/image` | Envia uma foto no campo `file` e devolve `{ key, url }` |
+
+**Sessão e segurança**
+
+- Senha de 10 a 128 caracteres, guardada com PBKDF2-SHA-256 e salt próprio. A sessão dura 14 dias em cookie `HttpOnly` e `SameSite=Lax`, com `Secure` em HTTPS; o banco guarda só o SHA-256 do token.
+- Toda alteração exige o cabeçalho `Origin` com um endereço de `ALLOWED_ORIGINS`, inclusive login e cadastro. No navegador ele vai sozinho; em `curl`, precisa ser enviado.
+- A loja vem sempre da sessão. Recurso de outra loja responde 404, igual ao que não existe.
+
+**Loja e cardápio**
+
+- `status`, `is_featured`, `slug` e `store_id` não podem ser alterados pelo lojista e respondem 400. A aprovação da loja entra na `v0.4.0-beta.1`.
+- `PATCH` muda só o que foi enviado, mas confere o resultado inteiro. `option_groups` e `dietary_tags`, quando enviados, substituem a lista toda; mande o `id` dos grupos e opções que continuam, para não invalidar sacolas já montadas.
+- `required` sai de `min_select`. `is_customizable` é escolha da loja (padrão `false`): abre nome do pet, idade e observação, com ou sem grupos de opções.
+- Produto que já está em algum pedido não pode ser excluído (409); desative com `is_active: false`.
+
+**Pedidos:** `new` → `confirmed` → `preparing` → `ready` → `completed`. Dá para cancelar em qualquer etapa antes de concluir. A regra está em [`order-status.ts`](packages/shared/src/order-status.ts).
+
+**Fotos:** JPEG, PNG ou WebP de até 3 MB, reconhecidos pelo conteúdo do arquivo. Loja e produto só aceitam foto enviada pela própria loja.
+
+| Erro | Código |
+|---|---|
+| 400 | `validation_error` |
+| 401 | `unauthorized` |
+| 403 | `forbidden_origin` |
+| 404 | `not_found` |
+| 409 | `email_taken`, `slug_taken`, `product_in_use`, `invalid_status_transition` |
+| 413 | `payload_too_large` |
+| 415 | `unsupported_media_type` |
+| 422 | `invalid_image` |
+
+## Antes de publicar
+
+- Limite de requisições, com atenção a login e cadastro, que hoje aceitam tentativas sem limite.
+- Proteção no servidor contra pedido enviado em dobro; hoje só a tela trava o segundo toque.
+- Site e API no mesmo domínio principal (ex.: `patisco.com.br` e `api.patisco.com.br`); sem isso o cookie do painel não é enviado.
+- Conferir o consumo de CPU do login: a conta da senha deve passar do limite do plano gratuito do Workers.
+- Verificação de e-mail e recuperação de senha. Hoje o cadastro informa quando um e-mail já tem conta.
+- Limpeza das fotos substituídas, que continuam no R2.
 
 ## Roadmap
 
@@ -222,7 +283,7 @@ O escopo de cada versão é uma proposta e pode mudar.
 | `v0.0.1-alpha` | Fundação: regras, benchmark, guia visual e marca | Concluída |
 | `v0.1.0-beta.1` | Monorepo, banco D1, API pública e vitrine PWA com três temas, descoberta local, loja e produto | Concluída |
 | `v0.2.0-beta.1` | Montagem da encomenda, sacola e pedido estruturado no WhatsApp | Concluída |
-| `v0.3.0-beta.1` | Painel da loja: login, cardápio, imagens no R2, agenda e pedidos | Planejada |
+| `v0.3.0-beta.1` | Painel da loja: login, cardápio, imagens no R2, agenda e pedidos | Em desenvolvimento: Parte 1 (API, login e R2) concluída; Parte 2 (telas) a fazer |
 | `v0.4.0-beta.1` | Conta, perfil do pet e administração | Planejada |
 | `v0.5.0-beta` | Pagamento, status do pedido, notificações, avaliações e filtros por porte e idade | Planejada |
 | `v0.9.0-beta` | Piloto com lojas reais, segurança, acessibilidade e desempenho | Planejada |

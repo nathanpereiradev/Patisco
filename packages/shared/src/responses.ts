@@ -21,6 +21,19 @@ export const successSchema = <T extends z.ZodType>(data: T) => z.object({ data }
 export const paginatedSchema = <T extends z.ZodType>(item: T) =>
   z.object({ data: z.array(item), meta: paginationMetaSchema })
 
+/** Só as rotas `/api/merchant/*` respondem com estes códigos. */
+export const merchantErrorCodes = [
+  'unauthorized',
+  'forbidden_origin',
+  'email_taken',
+  'slug_taken',
+  'product_in_use',
+  'invalid_status_transition',
+  'invalid_image',
+  'unsupported_media_type',
+] as const
+export type MerchantErrorCode = (typeof merchantErrorCodes)[number]
+
 export const errorCodeSchema = z.enum([
   'validation_error',
   'not_found',
@@ -34,6 +47,7 @@ export const errorCodeSchema = z.enum([
   'below_minimum_order',
   'internal_error',
   'service_unavailable',
+  ...merchantErrorCodes,
 ])
 export type ErrorCode = z.infer<typeof errorCodeSchema>
 

@@ -16,7 +16,7 @@ export const validate = <Target extends 'query' | 'param' | 'json', Schema exten
             field: fieldPath([...issue.path, field]),
             message: target === 'json' ? 'Campo desconhecido.' : 'Parâmetro desconhecido.',
           }))
-        : [{ field: fieldPath(issue.path) || target, message: 'Valor inválido.' }],
+        : [{ field: fieldPath(issue.path) || target, message: issue.code === 'custom' ? issue.message : 'Valor inválido.' }],
     )
     const message = target === 'json' ? 'Confira os dados enviados.' : 'Confira os parâmetros enviados.'
     return errorResponse(c, 400, 'validation_error', message, details)
