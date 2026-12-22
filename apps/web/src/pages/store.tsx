@@ -114,7 +114,7 @@ function Store({ store }: { store: StoreDetail }) {
               </h2>
               <ul className={productListClass[layout]}>
                 {ordered.map((product) => (
-                  <ProductCard key={product.id} product={product} category={category.slug} layout={layout} />
+                  <ProductCard key={product.id} product={product} category={category.slug} layout={layout} seller={store} />
                 ))}
               </ul>
             </section>

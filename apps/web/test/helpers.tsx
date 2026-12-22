@@ -82,6 +82,36 @@ export const kibble: ProductSummary = {
   category: { slug: 'racoes-ofertas', name: 'Rações e ofertas' },
 }
 
+/** Pronta entrega, sem opções: serve para o atalho `+`. */
+export const cupcake: ProductDetail = {
+  ...cake,
+  id: 'cupcake-1',
+  slug: 'cupcake',
+  name: 'Cupcake de banana',
+  price_cents: 1400,
+  availability_type: 'ready',
+  lead_time_hours: null,
+  is_customizable: false,
+  option_groups: [],
+}
+
+export const otherStore: StoreSummary = {
+  ...store,
+  id: 'loja-2',
+  slug: 'biscoito-torto',
+  name: 'Quintal do Biscoito Torto',
+  min_order_cents: 0,
+}
+
+export const biscuit: ProductDetail = {
+  ...cupcake,
+  id: 'biscoito-1',
+  slug: 'biscoito',
+  name: 'Biscoito de abóbora',
+  price_cents: 1900,
+  store: otherStore,
+}
+
 export const storeDetail: StoreDetail = {
   ...store,
   whatsapp: '5511900000001',
@@ -106,7 +136,7 @@ export const broken = () =>
   Response.json({ error: { code: 'internal_error', message: 'Falhou.' } }, { status: 500 })
 export const never = () => new Promise<Response>(() => undefined)
 
-type Handler = (url: URL) => unknown
+type Handler = (url: URL, init?: RequestInit) => unknown
 
 /** Responde pelo caminho da API. Cada handler devolve um JSON, uma Response ou uma Promise. */
 export function mockApi(overrides: Record<string, Handler> = {}) {
@@ -114,16 +144,19 @@ export function mockApi(overrides: Record<string, Handler> = {}) {
     '/api/stores': () => page([store]),
     '/api/products': () => page([kibble]),
     [`/api/stores/${store.slug}`]: () => ({ data: storeDetail }),
+    [`/api/stores/${otherStore.slug}`]: () => ({ data: { ...storeDetail, ...otherStore } }),
     [`/api/products/${cake.id}`]: () => ({ data: cake }),
+    [`/api/products/${cupcake.id}`]: () => ({ data: cupcake }),
+    [`/api/products/${biscuit.id}`]: () => ({ data: biscuit }),
     ...overrides,
   }
   const calls: URL[] = []
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (input: string) => {
+    vi.fn(async (input: string, init?: RequestInit) => {
       const url = new URL(input, 'http://localhost')
       calls.push(url)
-      const result = await (handlers[url.pathname] ?? notFound)(url)
+      const result = await (handlers[url.pathname] ?? notFound)(url, init)
       return result instanceof Response ? result : Response.json(result)
     }),
   )

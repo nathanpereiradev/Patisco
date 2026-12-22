@@ -10,13 +10,15 @@ interface SheetProps {
   footer?: ReactNode
   /** Altura fixa, para conteúdo que chega depois não mexer no sheet. */
   tall?: boolean
+  /** No desktop, gaveta presa à direita em vez de diálogo no centro. */
+  side?: boolean
 }
 
 const DISMISS_VELOCITY = 0.5 // px por ms
 const DISMISS_RATIO = 0.3
 
 /** Sheet no celular, diálogo no desktop. Foco preso, Esc e volta do foco são do `<dialog>`. */
-export function Sheet({ open, onClose, title, children, footer, tall = false }: SheetProps) {
+export function Sheet({ open, onClose, title, children, footer, tall = false, side = false }: SheetProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const pressedBackdrop = useRef(false)
   const titleId = useId()
@@ -45,7 +47,7 @@ export function Sheet({ open, onClose, title, children, footer, tall = false }: 
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className={`sheet ${tall ? 'sheet-tall' : ''}`}
+      className={`sheet ${tall ? 'sheet-tall' : ''} ${side ? 'sheet-side' : ''}`}
       onClose={() => {
         if (open) onClose()
       }}

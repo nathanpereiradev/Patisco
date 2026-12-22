@@ -1,11 +1,12 @@
-import type {
-  AvailabilityType,
-  DietaryTag,
-  ProductOptionGroup,
-  ProductSort,
-  Species,
-  StoreKind,
-  StoreSummary,
+import {
+  whatsappUrl,
+  type AvailabilityType,
+  type DietaryTag,
+  type ProductOptionGroup,
+  type ProductSort,
+  type Species,
+  type StoreKind,
+  type StoreSummary,
 } from '@patisco/shared'
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -58,9 +59,5 @@ export function groupRule({ min_select, max_select }: Pick<ProductOptionGroup, '
   return min_select === max_select ? `Escolha ${min_select}` : `Escolha de ${min_select} a ${max_select}`
 }
 
-export function whatsappLink(phone: string, productName?: string) {
-  const text = productName
-    ? `Oi! Vi "${productName}" no Patisco e queria saber mais.`
-    : 'Oi! Encontrei a loja no Patisco e queria saber mais.'
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`
-}
+export const whatsappLink = (phone: string) =>
+  whatsappUrl(phone, 'Oi! Encontrei a loja no Patisco e queria saber mais.')

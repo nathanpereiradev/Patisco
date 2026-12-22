@@ -8,6 +8,7 @@ export const reservedStoreSlugs = [
   'api',
   'assets',
   'buscar',
+  'checkout',
   'conta',
   'entrar',
   'icons',

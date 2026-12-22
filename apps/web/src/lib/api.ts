@@ -1,13 +1,20 @@
 import {
+  createOrderResponseSchema,
+  errorResponseSchema,
   productResponseSchema,
   productsResponseSchema,
   storeResponseSchema,
   storesResponseSchema,
+  type CreateOrderInput,
+  type CreateOrderResponse,
+  type ErrorCode,
+  type ErrorResponse,
 } from '@patisco/shared'
 import type { z } from 'zod'
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '')
 const TIMEOUT_MS = 15_000
+const ORDER_TIMEOUT_MS = 30_000
 
 export type ApiErrorKind = 'offline' | 'not_found' | 'unavailable'
 
@@ -66,3 +73,45 @@ export const fetchStore = async (slug: string, signal: AbortSignal) =>
 
 export const fetchProduct = async (id: string, signal: AbortSignal) =>
   (await get(`/products/${encodeURIComponent(id)}`, productResponseSchema, signal)).data
+
+/** `unknown_result`: a resposta se perdeu, e o pedido pode ou não ter sido gravado. */
+export type OrderErrorCode = ErrorCode | 'offline' | 'unknown_result'
+type ErrorDetails = NonNullable<ErrorResponse['error']['details']>
+
+export class OrderError extends Error {
+  readonly code: OrderErrorCode
+  readonly details: ErrorDetails
+
+  constructor(code: OrderErrorCode, details: ErrorDetails = []) {
+    super(code)
+    this.name = 'OrderError'
+    this.code = code
+    this.details = details
+  }
+}
+
+/** Envia uma vez só. Quem chama nunca deve repetir sozinho: a API ainda não reconhece pedido em dobro. */
+export async function createOrder(input: CreateOrderInput): Promise<CreateOrderResponse['data']> {
+  if (!navigator.onLine) throw new OrderError('offline')
+  let response: Response
+  let body: unknown
+  try {
+    response = await fetch(`${BASE_URL}/api/orders`, {
+      method: 'POST',
+      signal: AbortSignal.timeout(ORDER_TIMEOUT_MS),
+      headers: { accept: 'application/json', 'content-type': 'application/json' },
+      body: JSON.stringify(input),
+    })
+    body = await response.json()
+  } catch {
+    throw new OrderError('unknown_result')
+  }
+  if (response.ok) {
+    const parsed = createOrderResponseSchema.safeParse(body)
+    if (parsed.success) return parsed.data.data
+    throw new OrderError('unknown_result')
+  }
+  const failure = errorResponseSchema.safeParse(body)
+  if (!failure.success) throw new OrderError('unknown_result')
+  throw new OrderError(failure.data.error.code, failure.data.error.details)
+}

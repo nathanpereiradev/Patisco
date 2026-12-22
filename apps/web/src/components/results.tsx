@@ -120,6 +120,7 @@ export function Results({ query, filters, onClear, noun = ['produto', 'produtos'
             product={product}
             category={product.category.slug}
             store={product.store}
+            seller={product.store}
             layout={layout}
             highlight={filters.dietary[0]}
           />

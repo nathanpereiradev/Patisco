@@ -1,27 +1,38 @@
 import { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight'
-import type { ProductDetail, ProductOptionGroup } from '@patisco/shared'
+import type { ProductDetail } from '@patisco/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { kindCategories } from '../icons'
 import { ApiError } from '../lib/api'
-import { availabilityLabels, groupRule, kindLabels, money, speciesLabels } from '../lib/format'
+import { availabilityLabels, kindLabels, speciesLabels } from '../lib/format'
+import { useCart } from '../lib/cart'
 import { useOpenProduct } from '../lib/product-link'
-import { productQuery, storeQuery } from '../lib/queries'
+import { productQuery } from '../lib/queries'
 import { Photo } from './photo'
+import { BuilderFields, BuilderFooter, useBuilder, type Builder } from './product-builder'
 import { Sheet } from './sheet'
 import { Bone, ErrorMessage, Loading, Message } from './states'
 import { buttonClass, DietaryTagLabel, DiscountLabel, Price } from './ui'
-import { WhatsappButton } from './whatsapp-button'
 
 export function ProductSheet() {
-  const { productId, close } = useOpenProduct()
+  const { productId, lineId, close } = useOpenProduct()
+  const cart = useCart()
   // Guarda o último produto para o conteúdo não sumir durante a animação de saída.
-  const [shownId, setShownId] = useState(productId)
-  if (productId && productId !== shownId) setShownId(productId)
+  // Cada abertura ganha um número, para a montagem recomeçar.
+  const target = productId && `${productId}/${lineId ?? ''}`
+  const [shown, setShown] = useState({ target, productId, lineId, opening: 0 })
+  const [lastTarget, setLastTarget] = useState(target)
+  if (target !== lastTarget) {
+    setLastTarget(target)
+    if (target) setShown({ target, productId, lineId, opening: shown.opening + 1 })
+  }
+  const shownId = shown.productId
 
   const query = useQuery({ ...productQuery(shownId ?? ''), enabled: productId !== null })
   const product = query.isError ? undefined : query.data
+  const line = cart?.lines.find(({ id, product_id }) => id === shown.lineId && product_id === product?.id)
+  const builder = useBuilder(product, line, `${shown.target ?? ''}/${shown.opening}`, close)
   const notFound = query.error instanceof ApiError && query.error.kind === 'not_found'
 
   return (
@@ -30,10 +41,10 @@ export function ProductSheet() {
       onClose={close}
       title={product ? product.category.name : 'Produto'}
       tall
-      footer={product && <StoreContact key={product.id} product={product} />}
+      footer={builder && <BuilderFooter builder={builder} />}
     >
-      {product ? (
-        <ProductInfo product={product} />
+      {product && builder ? (
+        <ProductInfo product={product} builder={builder} />
       ) : notFound ? (
         <Message
           title="Este produto saiu do cardápio"
@@ -61,7 +72,7 @@ export function ProductSheet() {
   )
 }
 
-function ProductInfo({ product }: { product: ProductDetail }) {
+function ProductInfo({ product, builder }: { product: ProductDetail; builder: Builder }) {
   const { pathname } = useLocation()
   const { store } = product
   const onStorePage = pathname === `/${store.slug}`
@@ -131,63 +142,13 @@ function ProductInfo({ product }: { product: ProductDetail }) {
         </ul>
       )}
 
-      {product.option_groups.length > 0 && <Options groups={product.option_groups} />}
+      {!store.is_open && (
+        <p className="mt-5 rounded-md bg-surface-2 p-3 text-label font-medium">
+          A loja está fechada agora. Dá para montar a sacola e enviar o pedido quando ela abrir.
+        </p>
+      )}
+
+      <BuilderFields builder={builder} />
     </>
-  )
-}
-
-/** Só leitura: a escolha interativa entra na v0.2.0-beta.1. */
-function Options({ groups }: { groups: ProductOptionGroup[] }) {
-  return (
-    <section className="mt-8" aria-labelledby="opcoes">
-      <h3 id="opcoes" className="font-display text-headline font-bold">
-        O que dá para escolher
-      </h3>
-      <p className="mt-2 text-label text-muted">
-        A montagem pelo app chega na versão 0.2.0-beta.1. Por enquanto, combine as escolhas com a loja pelo
-        WhatsApp.
-      </p>
-      {groups.map((group) => (
-        <section key={group.id} className="mt-6">
-          <div className="flex items-baseline justify-between gap-3">
-            <h4 className="text-title font-semibold">{group.name}</h4>
-            <p className="tabular shrink-0 text-label text-muted">
-              {groupRule(group)}, {group.required ? 'obrigatório' : 'opcional'}
-            </p>
-          </div>
-          <ul className="mt-2 divide-y divide-line">
-            {group.options.map((option) => (
-              <li key={option.id} className="flex items-baseline justify-between gap-4 py-2.5 text-body">
-                <span>{option.name}</span>
-                <span className="tabular shrink-0 text-label text-muted">
-                  {option.price_delta_cents === 0 ? 'Incluso' : `+ ${money(option.price_delta_cents)}`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </section>
-  )
-}
-
-/** O telefone só vem no detalhe da loja. Chega à parte, sem segurar o produto, no espaço já reservado. */
-function StoreContact({ product }: { product: ProductDetail }) {
-  const query = useQuery(storeQuery(product.store.slug))
-  if (query.data) return <WhatsappButton phone={query.data.whatsapp} productName={product.name} />
-  if (query.isError) {
-    return (
-      <button type="button" className={`${buttonClass('secondary')} w-full`} onClick={() => void query.refetch()}>
-        Contato não carregou. Tentar de novo
-      </button>
-    )
-  }
-  return (
-    <p
-      role="status"
-      className="flex h-12 items-center justify-center rounded-md bg-surface-2 text-title font-semibold text-muted"
-    >
-      Buscando o WhatsApp da loja…
-    </p>
   )
 }
