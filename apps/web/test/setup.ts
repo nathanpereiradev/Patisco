@@ -4,6 +4,7 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { setCart } from '../src/lib/cart'
 import { clearCheckoutDraft } from '../src/lib/checkout-draft'
 import { clearLastOrder } from '../src/lib/last-order'
+import { endMerchantSession } from '../src/lib/merchant-session'
 
 // O jsdom não faz layout, então não tem matchMedia nem rolagem.
 beforeEach(() => {
@@ -38,5 +39,6 @@ afterEach(() => {
   setCart(null)
   clearCheckoutDraft()
   clearLastOrder()
+  endMerchantSession()
   localStorage.clear()
 })

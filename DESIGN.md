@@ -312,6 +312,17 @@ No mobile, a barra da sacola fica acima da navegação, com quantidade e subtota
 ### Checkout e confirmação
 Uma coluna no mobile; no desktop, resumo ao lado. Só pede endereço em entrega. O botão de envio desabilitado sempre diz o motivo. Na confirmação, o código do pedido é o maior elemento e a mordida aparece uma vez, sem laço.
 
+### Painel da loja
+Mesmos tokens e controles da vitrine, em modo de trabalho: nada de cartão de métrica, gráfico ou grade de blocos. Três áreas, Pedidos, Cardápio e Minha loja, na barra inferior do celular e no menu lateral do desktop. No formulário de produto a barra inferior sai, e o botão de salvar fica preso no rodapé.
+
+**Comanda.** O pedido é lido como a comanda do balcão, em uma coluna: código grande, para quando é, itens com quantidade à frente, entrega, pagamento e total. Linha tracejada separa os blocos. Cada comanda tem um botão principal, sempre o próximo passo; cancelar é só texto e pede confirmação.
+
+**Status.** Sempre ícone e texto. "Novo" inverte para cacau, porque pede ação; os demais usam `--surface-2`; "Cancelado" usa `--danger`. Verde continua reservado para "natural".
+
+**Interruptor.** Vale para o que liga e desliga. Ligado é cacau, com o estado também escrito ao lado ou no rótulo.
+
+**QR Code.** Preto no branco nos dois temas, com margem de 4 módulos: a câmera e a impressora vêm antes da paleta.
+
 ### Perfil do pet
 Proposta nossa, sem base no benchmark. Foto, nome, espécie, porte, nascimento e restrições. Pede só o necessário para a etapa atual e pode ser pulado.
 

@@ -1,6 +1,7 @@
 import type { CategorySlug, Species } from '@patisco/shared'
 import { useState } from 'react'
 import { CatIcon, categoryIcons, DogIcon } from '../icons'
+import { resolveMediaUrl } from '../lib/media'
 
 const tones: Record<CategorySlug, string> = {
   'bolos-festas': 'bg-honey text-on-honey',
@@ -31,7 +32,7 @@ export function Photo({ url, alt = '', category, className, bleed = false, prior
   if (url && url !== failedUrl) {
     return (
       <img
-        src={url}
+        src={resolveMediaUrl(url)}
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"

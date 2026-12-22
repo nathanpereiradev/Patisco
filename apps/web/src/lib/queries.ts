@@ -25,6 +25,8 @@ export function createQueryClient() {
           failures < 1 && error instanceof ApiError && error.kind === 'unavailable',
         retryDelay: 600,
       },
+      // Sem isto, salvar sem internet ficaria em espera e aconteceria sozinho depois.
+      mutations: { networkMode: 'always' },
     },
   })
 }

@@ -9,9 +9,12 @@ import {
   type FulfillmentType,
   type StoreDetail,
 } from '@patisco/shared'
-import { useRef, useState, type ReactNode, type SubmitEvent } from 'react'
+import { useRef, useState, type SubmitEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { Choice } from '../components/choice'
 import { ErrorText, Field } from '../components/field'
+import { PhoneField } from '../components/phone-field'
+import { Section } from '../components/section'
 import { Message } from '../components/states'
 import { buttonClass } from '../components/ui'
 import { createOrder } from '../lib/api'
@@ -23,11 +26,9 @@ import {
   checkoutFields,
   describeOrderError,
   fieldMessages,
-  type CheckoutField,
   type FieldErrors,
   type OrderProblem,
 } from '../lib/order-errors'
-import { formatPhone } from '../lib/phone'
 import { useCartLink } from '../lib/product-link'
 import { earliestSchedule, fromLocalInput, scheduleLabel, toLocalInput } from '../lib/schedule'
 import { cartBlock, orderTotals, useCartPricing, type CartPricing } from '../lib/use-cart-pricing'
@@ -212,6 +213,8 @@ function CheckoutForm({ cart }: { cart: Cart }) {
               }}
             />
             <PhoneField
+              label="Telefone com DDD"
+              name="customer_phone"
               value={draft.customer_phone}
               error={errors.customer_phone}
               onValue={(customer_phone) => {
@@ -293,38 +296,6 @@ function CheckoutForm({ cart }: { cart: Cart }) {
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section aria-label={title}>
-      <h2 className="font-display text-headline font-bold">{title}</h2>
-      <div className="mt-3 space-y-4">{children}</div>
-    </section>
-  )
-}
-
-const choiceClass =
-  'flex min-h-14 items-center gap-3 rounded-md border border-line-strong bg-surface px-3.5 py-2 has-checked:border-ink has-checked:bg-surface-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)'
-
-interface ChoiceProps {
-  name: CheckoutField
-  label: string
-  detail?: string
-  checked: boolean
-  onChoose: () => void
-}
-
-function Choice({ name, label, detail, checked, onChoose }: ChoiceProps) {
-  return (
-    <label className={choiceClass}>
-      <input type="radio" name={name} checked={checked} onChange={onChoose} className="size-5 shrink-0 accent-(--action)" />
-      <span className="min-w-0">
-        <span className="block text-body font-medium">{label}</span>
-        {detail && <span className="tabular block text-label text-muted">{detail}</span>}
-      </span>
-    </label>
-  )
-}
-
 const feeText = (cents: number | null) => (cents ? `Taxa de ${money(cents)}` : 'Entrega grátis')
 
 interface FulfillmentProps {
@@ -379,33 +350,6 @@ interface ValueProps {
   value: string
   error: string | undefined
   onValue: (value: string) => void
-}
-
-function PhoneField({ value, error, onValue }: ValueProps) {
-  const inputRef = useRef<HTMLInputElement>(null)
-  return (
-    <Field
-      ref={inputRef}
-      label="Telefone com DDD"
-      name="customer_phone"
-      type="tel"
-      inputMode="tel"
-      autoComplete="tel"
-      placeholder="(11) 90000-0000"
-      maxLength={30}
-      value={value}
-      error={error}
-      onValue={(text) => {
-        // Corrigindo no meio do número, a máscara espera a saída do campo: reformatar jogaria o cursor para o fim.
-        const atEnd = (inputRef.current?.selectionStart ?? text.length) === text.length
-        onValue(atEnd ? formatPhone(text) : text)
-      }}
-      onBlur={() => {
-        const formatted = formatPhone(value)
-        if (formatted !== value) onValue(formatted)
-      }}
-    />
-  )
 }
 
 function ScheduleField({ value, error, leadTimeHours, onValue }: ValueProps & { leadTimeHours: number }) {

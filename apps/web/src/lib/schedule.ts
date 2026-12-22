@@ -42,3 +42,15 @@ export const earliestSchedule = (leadTimeHours: number, now: Date) =>
 
 /** "sexta-feira, 15 de janeiro, às 18:00" */
 export const scheduleLabel = (date: Date) => `${longFormat.format(date)}, às ${timeFormat.format(date)}`
+
+const dayFormat = new Intl.DateTimeFormat('pt-BR', { timeZone: STORE_TIME_ZONE, day: '2-digit', month: '2-digit' })
+const localDay = (date: Date) => toLocalInput(date).slice(0, 10)
+
+/** "hoje, às 14:30", "ontem, às 9:05" ou "em 20/12, às 18:00", no horário de Brasília. */
+export function orderTimeLabel(date: Date, now: Date): string {
+  const day = localDay(date)
+  const time = timeFormat.format(date)
+  if (day === localDay(now)) return `hoje, às ${time}`
+  if (day === localDay(new Date(now.getTime() - 24 * HOUR_MS))) return `ontem, às ${time}`
+  return `em ${dayFormat.format(date)}, às ${time}`
+}
