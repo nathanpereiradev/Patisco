@@ -7,7 +7,7 @@
 
 Marketplace de bairro para comidas de pet: bolos de aniversário e encomendas sob medida, petiscos naturais, alimentação natural e ofertas de ração de pet shops próximos.
 
-**Versão atual: `v0.0.1-alpha`** (fundação de design e regras; ainda não há aplicativo)
+**Versão atual: `v0.1.0-beta.1`**, em desenvolvimento. A Parte 1 (monorepo, banco e API pública) está em revisão; a vitrine PWA é a Parte 2. Ainda não há versão publicada.
 
 Domínio previsto: `patisco.com.br`
 
@@ -34,10 +34,10 @@ O Patisco será um PWA pensado primeiro para o celular, instalável sem loja de 
 ```text
 Patisco/
 ├─ apps/
-│  ├─ web/            PWA (planejado)
-│  └─ api/            API (planejado)
+│  ├─ web/            esqueleto React + Vite; a vitrine vem na Parte 2
+│  └─ api/            API pública, migrations e seed do D1
 ├─ packages/
-│  └─ shared/         tipos, validação e regras comuns (planejado)
+│  └─ shared/         esquemas Zod, tipos e regras comuns
 ├─ brand/             logo e favicon em SVG
 ├─ docs/
 │  └─ benchmark-e-referencias.md
@@ -52,8 +52,65 @@ Patisco/
 - [Guia visual](DESIGN.md), com temas claro (padrão), escuro e automático
 - [Benchmark e referências](docs/benchmark-e-referencias.md)
 - [Marca em SVG](brand/)
+- Contratos compartilhados em [`packages/shared`](packages/shared/src)
+- [Banco D1](apps/api/migrations/0001_catalogo_inicial.sql) com categorias, lojas, produtos, selos e opções de personalização
+- API pública da vitrine, só de leitura
+- 116 testes automatizados: 33 em `packages/shared` e 83 em `apps/api`
+- CI com lint, typecheck, testes e build em todo PR para a `main`
 
-Ainda não há comandos de instalação, desenvolvimento ou teste. Eles entram na `v0.1.0-alpha`.
+O binding do R2 está comentado no `wrangler.jsonc`, à espera do upload de imagens.
+
+## Rodar localmente
+
+Precisa de Node 22.19 ou mais novo e pnpm 12. Não precisa de conta na Cloudflare: o banco roda na sua máquina.
+
+```powershell
+pnpm install
+pnpm db:migrate:local
+pnpm db:seed:local
+pnpm dev:api
+```
+
+A API abre em `http://localhost:8787`. O seed traz lojas fictícias e pode ser aplicado de novo sem duplicar nada.
+
+| Comando | O que faz |
+|---|---|
+| `pnpm lint` | ESLint em todo o repositório |
+| `pnpm typecheck` | TypeScript em todos os pacotes |
+| `pnpm test` | Todos os testes; os da API usam um D1 próprio |
+| `pnpm build` | Build de todos os pacotes, sem publicar |
+| `pnpm dev:web` | Esqueleto web em `http://localhost:5173` |
+
+Para trocar as origens do CORS, copie `apps/api/.env.example` para `apps/api/.env`. Para recomeçar o banco local, pare a API e apague `apps/api/.wrangler/state`.
+
+## API pública
+
+| Rota | Retorno |
+|---|---|
+| `GET /api/health` | Saúde da API e do D1 |
+| `GET /api/categories` | Categorias em ordem |
+| `GET /api/stores` | Lojas, com filtros e paginação |
+| `GET /api/stores/:slug` | Loja, catálogo por categoria e resumo de ofertas |
+| `GET /api/products` | Produtos, com filtros e paginação |
+| `GET /api/products/:id` | Produto com grupos e opções de personalização |
+
+As duas listagens aceitam os mesmos filtros:
+
+| Parâmetro | Valores |
+|---|---|
+| `q` | Texto livre, sem diferenciar acento ou maiúscula; até 8 palavras |
+| `city`, `neighborhood` | Nome completo, com ou sem acento |
+| `category` | `bolos-festas`, `petiscos-naturais`, `alimentacao-natural`, `racoes-ofertas` |
+| `species` | `dog`, `cat` (os dois incluem o que serve para ambos) ou `both` |
+| `availability` | `ready`, `made_to_order` |
+| `dietary` | Um ou mais selos separados por vírgula; o produto precisa ter todos |
+| `offers_only` | `true`, `false` |
+| `page`, `limit` | `limit` padrão 20, máximo 50 |
+| `sort` | Lojas: `featured`, `name`, `delivery_fee`. Produtos: `featured`, `name`, `price_asc`, `price_desc`, `discount` |
+
+- Sucesso vem em `{ data, meta? }` e erro em `{ error: { code, message, details? } }`.
+- Valores em dinheiro são centavos inteiros (`*_cents`).
+- Só aparecem lojas aprovadas e produtos ativos. Parâmetro inválido ou desconhecido responde 400.
 
 ## Roadmap
 
@@ -61,15 +118,13 @@ O escopo de cada versão é uma proposta e pode mudar.
 
 | Versão | Entrega | Estado |
 |---|---|---|
-| `v0.0.1-alpha` | Fundação: regras, benchmark, guia visual e marca | Em revisão |
-| `v0.1.0-alpha` | Monorepo, lint, testes, typecheck, build e CI | Planejada |
-| `v0.2.0-alpha` | Base da interface: tokens, três temas, componentes e ícones autorais | Planejada |
-| `v0.3.0-alpha` | Descoberta local: endereço, lojas, categorias e filtros por pet | Planejada |
-| `v0.4.0-alpha` | Página da loja, produto e montagem do bolo | Planejada |
-| `v0.5.0-alpha` | Conta, perfil do pet, sacola e pedido | Planejada |
-| `v0.6.0-alpha` | Painel da loja: cardápio, agenda e pedidos | Planejada |
-| `v0.7.0-beta` | Beta do MVP: pagamento, status do pedido e notificações | Planejada |
-| `v0.8.0-beta` | Ofertas de ração, avaliações e PWA offline | Planejada |
+| `v0.0.1-alpha` | Fundação: regras, benchmark, guia visual e marca | Concluída |
+| `v0.1.0-beta.1`, Parte 1 | Monorepo, banco D1, API pública, testes e CI | Em revisão |
+| `v0.1.0-beta.1`, Parte 2 | Vitrine PWA: tokens, três temas, descoberta local, loja e produto | Próxima |
+| `v0.2.0-beta` | Montagem do bolo, conta, perfil do pet, sacola e pedido | Planejada |
+| `v0.3.0-beta` | Painel da loja: cardápio, imagens no R2, agenda e pedidos | Planejada |
+| `v0.4.0-beta` | Pagamento, status do pedido e notificações | Planejada |
+| `v0.5.0-beta` | Avaliações, filtros por porte e idade e PWA offline | Planejada |
 | `v0.9.0-beta` | Piloto com lojas reais, segurança, acessibilidade e desempenho | Planejada |
 | `v1.0.0` | Lançamento público | Planejada |
 
