@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@patisco/shared'
+import type { ErrorCode, MerchantErrorCode } from '@patisco/shared'
 import { OrderError } from './api'
 
 export type CheckoutField =
@@ -48,7 +48,9 @@ export interface OrderProblem {
 
 const itemsChanged = 'Abra a sacola para ajustar ou remover o item marcado.'
 
-const messages: Record<ErrorCode | 'offline' | 'unknown_result', string> = {
+type OrderFlowCode = Exclude<ErrorCode, MerchantErrorCode> | 'offline' | 'unknown_result'
+
+const messages: Record<OrderFlowCode, string> = {
   validation_error: 'Alguma informação não foi aceita. Confira os campos e tente de novo.',
   not_found: 'Esta loja saiu do Patisco por enquanto e não recebe pedidos.',
   payload_too_large: 'O pedido ficou grande demais. Encurte as observações ou divida em dois pedidos.',
@@ -66,19 +68,23 @@ const messages: Record<ErrorCode | 'offline' | 'unknown_result', string> = {
     'A conexão falhou durante o envio, e o pedido pode ter sido registrado. Fale com a loja antes de enviar de novo.',
 }
 
-const actions: Partial<Record<keyof typeof messages, OrderProblem['action']>> = {
+const actions: Partial<Record<OrderFlowCode, OrderProblem['action']>> = {
   product_unavailable: 'cart',
   invalid_options: 'cart',
   below_minimum_order: 'cart',
   unknown_result: 'contact',
 }
 
+/** Código do painel da loja não existe no checkout; se vier, vale a mensagem geral. */
+const toOrderFlowCode = (code: ErrorCode | OrderFlowCode) =>
+  Object.hasOwn(messages, code) ? (code as OrderFlowCode) : 'internal_error'
+
 const isCheckoutField = (field: string): field is CheckoutField =>
   (checkoutFields as string[]).includes(field)
 
 /** Erro da API em palavras de quem compra, com os campos que precisam de atenção. */
 export function describeOrderError(error: unknown): OrderProblem {
-  const code = error instanceof OrderError ? error.code : 'unknown_result'
+  const code = error instanceof OrderError ? toOrderFlowCode(error.code) : 'unknown_result'
   const fields: FieldErrors = {}
   if (code === 'schedule_required' || code === 'schedule_invalid') fields.scheduled_for = messages[code]
   else if (code === 'fulfillment_unavailable') fields.fulfillment_type = messages[code]

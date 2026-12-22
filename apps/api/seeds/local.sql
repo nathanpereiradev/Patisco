@@ -175,3 +175,18 @@ VALUES
   ('seed-plano-semanal-proteina-frango', 'seed-plano-semanal-proteina', 'Frango', 0, 1),
   ('seed-plano-semanal-proteina-bovina', 'seed-plano-semanal-proteina', 'Carne bovina', 1500, 2),
   ('seed-plano-semanal-proteina-cordeiro', 'seed-plano-semanal-proteina', 'Cordeiro', 3200, 3);
+
+-- Lojistas SÓ PARA DESENVOLVIMENTO LOCAL. A senha dos dois é pública: patisco-local-dev
+-- Um por loja, para conferir que uma não enxerga a outra.
+INSERT INTO merchant_users
+  (id, store_id, email, password_hash, name)
+VALUES
+  ('seed-lojista-nuvem', 'seed-loja-rabo-de-nuvem', 'nuvem@lojista.example', 'pbkdf2-sha256$100000$RUgdpPBUWVK8Sxgd8PnCtQ==$TgGmek+gAAt7ZcG3t+wHuv6SK+Vwz2DRM5YxGcoJgXI=', 'Lojista Nuvem (local)'),
+  ('seed-lojista-torto', 'seed-loja-biscoito-torto', 'torto@lojista.example', 'pbkdf2-sha256$100000$pO+KzZap90w9k7AW3uOpAQ==$QJ5u/sXUi3rghjTQMXJL/48MrC6+45dkZhLvq2L5bzg=', 'Lojista Torto (local)')
+ON CONFLICT (id) DO UPDATE SET
+  store_id = excluded.store_id,
+  email = excluded.email,
+  password_hash = excluded.password_hash,
+  name = excluded.name,
+  is_active = 1,
+  updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now');

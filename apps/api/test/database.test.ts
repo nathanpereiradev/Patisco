@@ -1,9 +1,9 @@
-import { categorySlugs, isReservedStoreSlug, normalizeSearchText } from '@patisco/shared'
+import { categorySlugs, isReservedStoreSlug, normalizeSearchText, productSearchText, storeSearchText } from '@patisco/shared'
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { applySeed } from './helpers'
 
-const tables = ['stores', 'products', 'product_dietary_tags', 'product_option_groups', 'product_options']
+const tables = ['stores', 'products', 'product_dietary_tags', 'product_option_groups', 'product_options', 'merchant_users']
 
 const countRows = () =>
   Promise.all(tables.map((table) => env.DB.prepare(`SELECT COUNT(*) AS total FROM ${table}`).first('total')))
@@ -27,6 +27,8 @@ describe('migration', () => {
     ['máximo menor que mínimo', 'UPDATE product_option_groups SET min_select = 3, max_select = 2 WHERE required = 1'],
     ['obrigatório com mínimo 0', 'UPDATE product_option_groups SET min_select = 0 WHERE required = 1'],
     ['loja inexistente', "UPDATE products SET store_id = 'nenhuma' WHERE id = 'seed-cupcake-banana'"],
+    ['e-mail com maiúscula', "UPDATE merchant_users SET email = 'A@b.example' WHERE id = 'seed-lojista-nuvem'"],
+    ['lojista sem loja', "UPDATE merchant_users SET store_id = 'nenhuma' WHERE id = 'seed-lojista-nuvem'"],
     ['selo desconhecido', "INSERT INTO product_dietary_tags VALUES ('seed-cupcake-banana', 'vegano')"],
   ])('recusa %s', async (_name, sql) => {
     await expect(update(sql)).rejects.toThrow(/constraint|cannot store/i)
@@ -49,15 +51,13 @@ describe('seed', () => {
   it('mantém os textos normalizados coerentes', async () => {
     const stores = await env.DB.prepare('SELECT * FROM stores').all<Record<string, string>>()
     for (const row of stores.results) {
-      expect(row.search_text).toBe(
-        normalizeSearchText(`${row.name} ${row.short_description} ${row.neighborhood}`),
-      )
+      expect(row.search_text).toBe(storeSearchText(row as Parameters<typeof storeSearchText>[0]))
       expect(row.city_key).toBe(normalizeSearchText(String(row.city)))
       expect(row.neighborhood_key).toBe(normalizeSearchText(String(row.neighborhood)))
     }
     const products = await env.DB.prepare('SELECT * FROM products').all<Record<string, string>>()
     for (const row of products.results) {
-      expect(row.search_text).toBe(normalizeSearchText(`${row.name} ${row.description}`))
+      expect(row.search_text).toBe(productSearchText(row as Parameters<typeof productSearchText>[0]))
     }
   })
 })

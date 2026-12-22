@@ -47,7 +47,7 @@ export function cleanMultilineText(text: string): string {
 
 export const cleanText = (text: string) => cleanMultilineText(text).replace(/\s+/g, ' ')
 
-const requiredText = (max: number) =>
+export const requiredText = (max: number) =>
   z
     .string()
     .transform(cleanText)
@@ -79,7 +79,7 @@ export function normalizePhone(phone: string): string | null {
   return /^55[1-9]{2}(?:9\d{8}|[2-9]\d{7})$/.test(full) ? full : null
 }
 
-const phoneSchema = z
+export const phoneSchema = z
   .string()
   .max(30)
   .transform((phone, ctx) => {
