@@ -1,0 +1,89 @@
+# Dependências
+node_modules/
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnpm-store/
+
+# Build e TypeScript
+dist/
+dist-ssr/
+build/
+out/
+*.tsbuildinfo
+
+# Vite, PWA e caches
+.vite/
+dev-dist/
+vite.config.*.timestamp-*
+.cache/
+.turbo/
+.eslintcache
+.stylelintcache
+.prettiercache
+*.local
+
+# Cloudflare e Wrangler
+.wrangler/
+.mf/
+.dev.vars*
+!.dev.vars.example
+
+# Variáveis de ambiente
+.env
+.env*
+!.env.example
+
+# Testes e Playwright
+coverage/
+.nyc_output/
+.playwright/
+.playwright-mcp/
+playwright-report/
+blob-report/
+test-results/
+playwright/.auth/
+playwright/.cache/
+
+# Logs e temporários
+logs/
+*.log
+*.pid
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Bancos locais
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
+# Certificados e chaves
+*.pem
+*.key
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# macOS e Linux
+.DS_Store
+*~
+
+# Editores e ferramentas locais
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+.claude/settings.local.json
