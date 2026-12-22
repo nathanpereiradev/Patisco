@@ -2,10 +2,10 @@ import { WhatsappLogoIcon } from '@phosphor-icons/react/dist/csr/WhatsappLogo'
 import { whatsappLink } from '../lib/format'
 import { buttonClass } from './ui'
 
-export function WhatsappButton({ phone, productName }: { phone: string; productName?: string }) {
+export function WhatsappButton({ phone }: { phone: string }) {
   return (
     <a
-      href={whatsappLink(phone, productName)}
+      href={whatsappLink(phone)}
       target="_blank"
       rel="noreferrer"
       className={`${buttonClass()} w-full`}

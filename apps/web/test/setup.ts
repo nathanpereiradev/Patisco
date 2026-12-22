@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
+import { setCart } from '../src/lib/cart'
+import { clearCheckoutDraft } from '../src/lib/checkout-draft'
+import { clearLastOrder } from '../src/lib/last-order'
 
 // O jsdom não faz layout, então não tem matchMedia nem rolagem.
 beforeEach(() => {
@@ -14,6 +17,7 @@ beforeEach(() => {
     })),
   )
   vi.stubGlobal('scrollTo', vi.fn())
+  Element.prototype.scrollIntoView = vi.fn()
 })
 
 // Só o que o app usa do <dialog>, quando o jsdom não trouxer.
@@ -30,5 +34,9 @@ if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
 
 afterEach(() => {
   cleanup()
+  // O que vive em memória no app não pode passar de um teste para o outro.
+  setCart(null)
+  clearCheckoutDraft()
+  clearLastOrder()
   localStorage.clear()
 })

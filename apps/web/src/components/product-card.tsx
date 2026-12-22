@@ -2,7 +2,9 @@ import type { CatalogProduct, CategorySlug, DietaryTag } from '@patisco/shared'
 import { Link } from 'react-router'
 import { availabilityLabels } from '../lib/format'
 import { useProductLink } from '../lib/product-link'
+import type { CartStore } from '../lib/cart'
 import { Photo } from './photo'
+import { QuickAdd } from './quick-add'
 import { Bone } from './states'
 import { DietaryTagLabel, DiscountLabel, Price } from './ui'
 
@@ -21,13 +23,15 @@ interface ProductCardProps {
   product: CatalogProduct
   category: CategorySlug
   layout: ProductLayout
+  /** Loja que vende, para o atalho de adicionar. */
+  seller: CartStore
   /** Fora da página da loja, o card diz quem faz. */
   store?: { name: string; neighborhood: string }
   /** Selo filtrado no momento: é o que interessa mostrar. */
   highlight?: DietaryTag | undefined
 }
 
-export function ProductCard({ product, category, layout, store, highlight }: ProductCardProps) {
+export function ProductCard({ product, category, layout, seller, store, highlight }: ProductCardProps) {
   const productLink = useProductLink()
   const tag = highlight ?? product.dietary_tags[0]
   const availability =
@@ -56,9 +60,14 @@ export function ProductCard({ product, category, layout, store, highlight }: Pro
     </>
   )
 
+  // Encomenda e produto com personalização passam sempre pelo montador.
+  const quickAdd = product.availability_type === 'ready' && !product.is_customizable && (
+    <QuickAdd productId={product.id} name={product.name} seller={seller} />
+  )
+
   if (layout === 'grid') {
     return (
-      <li>
+      <li className="relative">
         <Link {...productLink(product.id)} className="pressable block rounded-lg">
           <Photo
             url={product.image_url}
@@ -68,11 +77,12 @@ export function ProductCard({ product, category, layout, store, highlight }: Pro
           />
           {text}
         </Link>
+        <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square">{quickAdd}</div>
       </li>
     )
   }
   return (
-    <li className="border-b border-line">
+    <li className="relative border-b border-line">
       <Link {...productLink(product.id)} className={`${rowClass} pressable h-full rounded-sm`}>
         <div className="min-w-0 flex-1">{text}</div>
         <Photo
@@ -81,6 +91,9 @@ export function ProductCard({ product, category, layout, store, highlight }: Pro
           className="aspect-4/3 w-28 shrink-0 rounded-md md:w-32"
         />
       </Link>
+      <div className="pointer-events-none absolute top-1/2 right-0 aspect-4/3 w-28 -translate-y-1/2 md:w-32">
+        {quickAdd}
+      </div>
     </li>
   )
 }

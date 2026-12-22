@@ -5,6 +5,18 @@ export const MAX_ORDER_ITEMS = 20
 export const MAX_ITEM_QUANTITY = 20
 export const MAX_ORDER_QUANTITY = 50
 
+/** Tamanho máximo de cada texto do pedido, para o formulário e a API usarem o mesmo número. */
+export const orderTextLimits = {
+  customer_name: 80,
+  delivery_address: 160,
+  delivery_neighborhood: 80,
+  delivery_complement: 80,
+  order_notes: 300,
+  pet_name: 40,
+  pet_age: 30,
+  item_notes: 140,
+} as const
+
 export const fulfillmentTypeSchema = z.enum(['delivery', 'pickup'])
 export type FulfillmentType = z.infer<typeof fulfillmentTypeSchema>
 
@@ -84,15 +96,15 @@ const orderItemInputSchema = z.strictObject({
     .array(z.strictObject({ group_id: idSchema, option_ids: z.array(idSchema).max(30) }))
     .max(20)
     .default([]),
-  pet_name: optionalText(40),
-  pet_age: optionalText(30),
-  notes: optionalText(140, cleanMultilineText),
+  pet_name: optionalText(orderTextLimits.pet_name),
+  pet_age: optionalText(orderTextLimits.pet_age),
+  notes: optionalText(orderTextLimits.item_notes, cleanMultilineText),
 })
 export type OrderItemInput = z.output<typeof orderItemInputSchema>
 
 const commonFields = {
   store_id: idSchema,
-  customer_name: requiredText(80),
+  customer_name: requiredText(orderTextLimits.customer_name),
   customer_phone: phoneSchema,
   payment_method: paymentMethodSchema,
   /** Instante em UTC, com `Z`. */
@@ -100,7 +112,7 @@ const commonFields = {
     .datetime()
     .transform((value) => new Date(value).toISOString())
     .optional(),
-  notes: optionalText(300, cleanMultilineText),
+  notes: optionalText(orderTextLimits.order_notes, cleanMultilineText),
   /** O mesmo produto pode se repetir: dois bolos iguais com nomes de pet diferentes, por exemplo. */
   items: z.array(orderItemInputSchema).min(1).max(MAX_ORDER_ITEMS),
 }
@@ -111,9 +123,9 @@ export const createOrderInputSchema = z
     z.strictObject({
       ...commonFields,
       fulfillment_type: z.literal('delivery'),
-      delivery_address: requiredText(160),
-      delivery_neighborhood: requiredText(80),
-      delivery_complement: optionalText(80),
+      delivery_address: requiredText(orderTextLimits.delivery_address),
+      delivery_neighborhood: requiredText(orderTextLimits.delivery_neighborhood),
+      delivery_complement: optionalText(orderTextLimits.delivery_complement),
     }),
     z.strictObject({ ...commonFields, fulfillment_type: z.literal('pickup') }),
   ])

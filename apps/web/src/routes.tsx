@@ -1,8 +1,10 @@
 import type { RouteObject } from 'react-router'
 import { Layout } from './components/layout'
+import { CheckoutPage } from './pages/checkout'
 import { HomePage } from './pages/home'
 import { CrashPage, NotFoundPage } from './pages/not-found'
 import { OffersPage } from './pages/offers'
+import { OrderConfirmationPage } from './pages/order-confirmation'
 import { SearchPage } from './pages/search'
 import { StorePage } from './pages/store'
 
@@ -19,6 +21,8 @@ export const routes: RouteObject[] = [
       { path: '/', element: <HomePage /> },
       { path: '/ofertas', element: <OffersPage /> },
       { path: '/buscar', element: <SearchPage /> },
+      { path: '/checkout', element: <CheckoutPage /> },
+      { path: '/checkout/confirmacao', element: <OrderConfirmationPage /> },
       { path: '/:slug', element: <StorePage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

@@ -159,6 +159,7 @@ function Showcase() {
                 product={product}
                 category={product.category.slug}
                 store={product.store}
+                seller={product.store}
                 layout="list"
               />
             ))}

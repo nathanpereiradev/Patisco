@@ -295,13 +295,22 @@ Logo ou foto do produtor, nome e **uma linha** com nota, distância, prazo e tax
 Foto, nome em até duas linhas e um preço. Oferta mostra o preço anterior riscado e o atual. No máximo dois preços e um selo. O botão de adicionar tem 44px.
 
 ### Montagem do bolo
-Etapas: tamanho, sabor, restrições, nome no bolo, data e entrega. Cada grupo diz a regra ("Escolha 1 sabor"), mostra o contador (`0/1`) e se é obrigatório. O preço total fica no botão e muda a cada escolha. Restrição do pet que conflita com ingrediente aparece antes de continuar, em texto.
+Fica no sheet alto do produto, com quantidade e botão fixos no rodapé. Ordem: grupos de opções da loja (tamanho, sabor, adicionais), depois nome e idade do pet e observação. Data e entrega ficam no checkout, porque valem para o pedido inteiro.
+
+Cada grupo diz a regra ("Escolha 1"), mostra o contador (`0/1`) e se é obrigatório. O preço total fica no botão e muda a cada escolha. O botão continua ativo com escolha pendente: ao tocar, leva ao primeiro grupo que falta, com o aviso em texto e sem vermelho.
+
+Pendente: avisar quando a restrição do pet conflita com um ingrediente. Depende de a loja cadastrar ingredientes.
 
 ### Bottom sheet
-Usado para filtros e opções curtas. Sobe da base, fecha com arraste, toque fora, botão ou Esc. Prende o foco e o devolve ao gatilho. A montagem do bolo é uma página, porque é longa demais para um sheet.
+Usado para filtros, opções curtas e o detalhe do produto com a montagem. Sobe da base, fecha com arraste, toque fora, botão ou Esc. Prende o foco e o devolve ao gatilho. O checkout é uma página, porque tem formulário longo e teclado aberto.
 
 ### Sacola
-Drawer lateral no desktop e sheet alto no mobile. Agrupa por loja. Remover por arraste sempre tem um botão visível equivalente, com opção de desfazer.
+Drawer lateral no desktop e sheet alto no mobile. Uma loja por vez: item de outra loja pede confirmação antes de esvaziar. Remover é um botão visível, com opção de desfazer.
+
+No mobile, a barra da sacola fica acima da navegação, com quantidade e subtotal; no desktop, o mesmo resumo tem lugar fixo no cabeçalho. Preço ainda não conferido aparece como "Calculando", nunca como valor antigo.
+
+### Checkout e confirmação
+Uma coluna no mobile; no desktop, resumo ao lado. Só pede endereço em entrega. O botão de envio desabilitado sempre diz o motivo. Na confirmação, o código do pedido é o maior elemento e a mordida aparece uma vez, sem laço.
 
 ### Perfil do pet
 Proposta nossa, sem base no benchmark. Foto, nome, espécie, porte, nascimento e restrições. Pede só o necessário para a etapa atual e pode ser pulado.

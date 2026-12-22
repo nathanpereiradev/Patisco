@@ -5,6 +5,10 @@ import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import logoDark from '../../../../brand/logo-full-dark.svg'
 import logoLight from '../../../../brand/logo-full-light.svg'
+import { useCart } from '../lib/cart'
+import { CartBar, CartButton } from './cart-bar'
+import { CartDrawer } from './cart-drawer'
+import { CartProvider } from './cart-provider'
 import { PlacePicker } from './place-picker'
 import { ProductSheet } from './product-sheet'
 import { ThemeMenu } from './theme-menu'
@@ -19,6 +23,9 @@ export function Layout() {
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const lastPath = useRef(pathname)
+  const hasCart = useCart() !== null
+  // No formulário, a navegação e a barra só disputariam espaço com o teclado.
+  const focused = pathname === '/checkout'
 
   // Tela nova: o foco vai para o conteúdo, a não ser que a tela já o tenha pego (campo de busca).
   useEffect(() => {
@@ -29,7 +36,7 @@ export function Layout() {
   }, [pathname])
 
   return (
-    <>
+    <CartProvider>
       <a
         href="#conteudo"
         className="fixed top-2 left-2 z-20 -translate-y-20 rounded-md bg-ink px-4 py-3 text-label font-medium text-bg focus:translate-y-0"
@@ -59,6 +66,7 @@ export function Layout() {
           <div className="ml-auto flex min-w-0 items-center gap-1">
             <PlacePicker />
             <ThemeMenu />
+            <CartButton />
           </div>
         </div>
       </header>
@@ -67,14 +75,21 @@ export function Layout() {
         ref={mainRef}
         id="conteudo"
         tabIndex={-1}
-        className="mx-auto max-w-[1120px] px-4 pt-4 pb-[calc(88px+env(safe-area-inset-bottom))] md:px-6 md:pt-8 md:pb-16"
+        className={`mx-auto max-w-[1120px] px-4 pt-4 md:px-6 md:pt-8 md:pb-16 ${
+          focused
+            ? 'pb-[calc(24px+env(safe-area-inset-bottom))]'
+            : hasCart
+              ? 'pb-[calc(156px+env(safe-area-inset-bottom))]'
+              : 'pb-[calc(88px+env(safe-area-inset-bottom))]'
+        }`}
       >
         <Outlet />
       </main>
 
+      {!focused && <CartBar />}
       <nav
         aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] md:hidden"
+        className={`fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)] md:hidden ${focused ? 'hidden' : ''}`}
       >
         <ul className="grid grid-cols-3">
           {links.map(({ to, label, Icon }) => (
@@ -96,7 +111,8 @@ export function Layout() {
       </nav>
 
       <ProductSheet />
+      <CartDrawer />
       <ScrollRestoration />
-    </>
+    </CartProvider>
   )
 }

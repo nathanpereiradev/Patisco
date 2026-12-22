@@ -57,10 +57,10 @@ describe('textos', () => {
     expect(groupRule({ min_select: 0, max_select: 3 })).toBe('Até 3')
   })
 
-  it('link do WhatsApp cita o produto e escapa o texto', () => {
-    const url = new URL(whatsappLink('5511900000001', 'Bolo & festa'))
+  it('link do WhatsApp leva um texto pronto', () => {
+    const url = new URL(whatsappLink('5511900000001'))
     expect(url.pathname).toBe('/5511900000001')
-    expect(url.searchParams.get('text')).toContain('"Bolo & festa"')
+    expect(url.searchParams.get('text')).toContain('Patisco')
   })
 })
 
@@ -76,6 +76,6 @@ it('agrupa bairros por cidade, em ordem e sem repetir', () => {
 
 it('toda tela fixa do app tem o nome reservado, para nenhuma loja ficar escondida atrás dela', () => {
   const fixed = (routes[0]?.children ?? []).flatMap(({ path }) => /^\/([a-z-]+)$/.exec(path ?? '')?.[1] ?? [])
-  expect(fixed).toEqual(['ofertas', 'buscar'])
+  expect(fixed).toEqual(['ofertas', 'buscar', 'checkout'])
   expect(reservedStoreSlugs).toEqual(expect.arrayContaining(fixed))
 })

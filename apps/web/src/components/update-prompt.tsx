@@ -11,7 +11,7 @@ export function UpdatePrompt() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-[calc(72px+env(safe-area-inset-bottom))] z-10 mx-auto flex max-w-md items-center justify-between gap-4 rounded-lg border border-line bg-surface px-4 py-1 text-label shadow-(--shadow-float) md:bottom-6"
+      className="notice fixed inset-x-4 z-10 mx-auto flex max-w-md items-center justify-between gap-4 rounded-lg border border-line bg-surface px-4 py-1 text-label shadow-(--shadow-float)"
     >
       Há uma versão nova do Patisco.
       <button type="button" className={buttonClass('text')} onClick={() => void updateServiceWorker(true)}>

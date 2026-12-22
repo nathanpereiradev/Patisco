@@ -6,7 +6,8 @@ import type { Icon } from '../icons'
 import { dietaryLabels, money } from '../lib/format'
 
 const buttonStyles = {
-  primary: 'bg-action text-on-action hover:bg-action-hover px-5',
+  primary:
+    'bg-action text-on-action hover:bg-action-hover disabled:bg-surface-2 disabled:text-muted disabled:transform-none px-5',
   secondary: 'border border-line-strong bg-surface text-ink hover:bg-surface-2 px-5',
   text: 'text-action hover:text-action-hover underline underline-offset-4 decoration-1',
 }

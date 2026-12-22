@@ -7,7 +7,7 @@
 
 Marketplace de bairro para comidas de pet: bolos de aniversário e encomendas sob medida, petiscos naturais, alimentação natural e ofertas de ração de pet shops próximos.
 
-**Versão atual do Beta do MVP: `v0.2.0-beta.1`**, em desenvolvimento. A Parte 1 está concluída: regras de pedido, banco e `POST /api/orders`. Falta a Parte 2: montador, sacola e checkout na vitrine. Tudo roda localmente; ainda não há versão publicada na internet.
+**Versão atual do Beta do MVP: `v0.2.0-beta.1`**, concluída. O pedido vai do começo ao fim: montar o bolo, juntar na sacola, finalizar e enviar para a loja pelo WhatsApp. Tudo roda localmente; ainda não há versão publicada na internet.
 
 Domínio previsto: `patisco.com.br`
 
@@ -55,9 +55,10 @@ Patisco/
 - Contratos compartilhados em [`packages/shared`](packages/shared/src)
 - Banco D1 com o [catálogo](apps/api/migrations/0001_catalogo_inicial.sql) e os [pedidos](apps/api/migrations/0002_pedidos.sql)
 - API pública de leitura da vitrine e criação de pedidos
-- Cálculo do pedido, validação de opções e mensagem de WhatsApp em funções puras, prontas para a API e o futuro montador
+- Cálculo do pedido, validação de opções e mensagem de WhatsApp em funções puras, usadas pela API e pela vitrine
 - [Vitrine PWA](apps/web/src) ligada à API: descoberta, ofertas, busca, loja e produto
-- 263 testes automatizados: 90 em `packages/shared`, 130 em `apps/api` e 43 em `apps/web`
+- Montador de encomenda, sacola, checkout e confirmação com WhatsApp
+- 328 testes automatizados: 90 em `packages/shared`, 130 em `apps/api` e 108 em `apps/web`
 - CI com lint, typecheck, testes e build em todo PR para a `main`
 
 O binding do R2 está comentado no `wrangler.jsonc`, à espera do upload de imagens.
@@ -100,13 +101,35 @@ Para apontar a vitrine para outra API, copie `apps/web/.env.example` para `apps/
 | `/ofertas` | Só produtos com desconto, do maior para o menor |
 | `/buscar` | Busca em produtos e lojas |
 | `/:slug` | Loja, com endereço curto para bio e QR Code. Ex.: `/rabo-de-nuvem` |
-| `?produto=<id>` | Detalhe do produto por cima de qualquer tela |
+| `/checkout` | Finalizar o pedido |
+| `/checkout/confirmacao` | Código do pedido e envio pelo WhatsApp |
+| `?produto=<id>` | Produto e montador por cima de qualquer tela |
+| `?produto=<id>&item=<linha>` | O mesmo, editando um item da sacola |
+| `?sacola=aberta` | Sacola por cima de qualquer tela |
 
 - Os filtros ficam na URL, com os mesmos nomes da API. O bairro escolhido fica só no aparelho e é opcional.
 - Nenhuma loja pode usar um endereço do app: a lista está em [`slugs.ts`](packages/shared/src/slugs.ts). Tela nova entra nela.
 - O service worker guarda só o próprio app. Preço, oferta e loja aberta nunca saem do cache: sem internet, a vitrine abre e avisa.
 - O seletor de bairro lê até 50 lojas. Acima disso, a API precisará de uma rota de localidades.
-- A personalização aparece só para leitura; o pedido ainda é combinado pelo WhatsApp da loja. O montador e a sacola entram na Parte 2 da `v0.2.0-beta.1`.
+
+### Do montador ao WhatsApp
+
+1. **Montador:** grupos de opções com contador e acréscimo, nome e idade do pet, observação e quantidade. O preço do botão usa a mesma conta da API (`priceItem`). Produto de pronta entrega sem personalização também entra pelo `+` do card.
+2. **Sacola:** uma loja por vez. Trocar de loja pede confirmação. Itens iguais somam; pet ou opção diferente abre outra linha.
+3. **Checkout:** entrega ou retirada, dados, data no horário de Brasília, pagamento combinado e resumo.
+4. **Confirmação:** código do pedido, botão do WhatsApp e cópia da mensagem. A loja só recebe quando a pessoa envia a mensagem.
+
+O que fica no aparelho:
+
+| Dado | Onde | Até quando |
+|---|---|---|
+| Itens, opções, nome e idade do pet | `localStorage` (`patisco-cart`) | Pedido feito ou sacola esvaziada |
+| Nome, telefone e endereço digitados | Memória | Recarregar ou fechar |
+| Pedido confirmado, com a mensagem | `sessionStorage` | Fechar a aba ou voltar ao início pelo botão da tela |
+
+- A sacola não guarda preço: ele é conferido na API sempre que ela abre. Dado corrompido ou de versão antiga é descartado.
+- O envio fica bloqueado, com o motivo na tela, enquanto os preços carregam, se um item saiu do cardápio ou mudou de opção, se a loja está fechada ou se falta valor para o pedido mínimo.
+- Se a conexão cair durante o envio, a tela avisa que o pedido pode ter sido registrado e orienta a falar com a loja. O app nunca reenvia sozinho.
 
 ## API pública
 
@@ -188,7 +211,7 @@ A resposta é `201` com `{ data: { order, whatsapp_url, whatsapp_message } }`.
 | 413 | `payload_too_large` |
 | 422 | `fulfillment_unavailable`, `product_unavailable`, `invalid_options`, `schedule_required`, `schedule_invalid`, `below_minimum_order` |
 
-Não há rota para ler pedidos: ela exporia telefone e endereço, e só entra com o login da loja, na `v0.3.0-beta.1`. Antes de publicar a API, ainda faltam limite de requisições e proteção contra pedido enviado em dobro.
+Não há rota para ler pedidos: ela exporia telefone e endereço, e só entra com o login da loja, na `v0.3.0-beta.1`. Antes de publicar a API, ainda faltam limite de requisições e proteção no servidor contra pedido enviado em dobro; hoje só a tela trava o segundo toque.
 
 ## Roadmap
 
@@ -198,7 +221,7 @@ O escopo de cada versão é uma proposta e pode mudar.
 |---|---|---|
 | `v0.0.1-alpha` | Fundação: regras, benchmark, guia visual e marca | Concluída |
 | `v0.1.0-beta.1` | Monorepo, banco D1, API pública e vitrine PWA com três temas, descoberta local, loja e produto | Concluída |
-| `v0.2.0-beta.1` | Montagem da encomenda, sacola e pedido estruturado no WhatsApp | Em desenvolvimento (Parte 1 concluída) |
+| `v0.2.0-beta.1` | Montagem da encomenda, sacola e pedido estruturado no WhatsApp | Concluída |
 | `v0.3.0-beta.1` | Painel da loja: login, cardápio, imagens no R2, agenda e pedidos | Planejada |
 | `v0.4.0-beta.1` | Conta, perfil do pet e administração | Planejada |
 | `v0.5.0-beta` | Pagamento, status do pedido, notificações, avaliações e filtros por porte e idade | Planejada |

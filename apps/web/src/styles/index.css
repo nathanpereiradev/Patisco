@@ -273,17 +273,106 @@
     .sheet-tall .sheet-body {
       height: min(86dvh, 820px);
     }
+    /* Gaveta da sacola: entra e sai pela direita, de onde fica o botão dela. */
+    .sheet-side {
+      inset: 0 0 0 auto;
+      width: 440px;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      border-radius: 24px 0 0 24px;
+      opacity: 1;
+      transform: translateX(100%);
+    }
+    .sheet-side[open] {
+      transition-duration: var(--dur-sheet);
+      @starting-style {
+        opacity: 1;
+        transform: translateX(100%);
+      }
+    }
+    .sheet-side .sheet-body {
+      height: 100dvh;
+      max-height: none;
+    }
+  }
+
+  /* O que flutua no celular fica acima da navegação e, se houver, da barra da sacola. */
+  .notice {
+    bottom: calc(72px + env(safe-area-inset-bottom));
+    transition:
+      transform var(--dur-menu) var(--ease-out),
+      opacity var(--dur-menu) var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  :root:has(.cart-bar) .notice {
+    bottom: calc(140px + env(safe-area-inset-bottom));
+  }
+  .cart-bar {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    transition:
+      transform 240ms var(--ease-out),
+      opacity 240ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  .cart-bar:active {
+    transform: scale(0.98);
+  }
+  @media (width >= 48rem) {
+    .notice,
+    :root:has(.cart-bar) .notice {
+      bottom: 24px;
+    }
+  }
+
+  /* Confirmação do atalho: os dois ícones trocam no mesmo lugar, sem mudar o botão. */
+  .swap > * {
+    grid-area: 1 / 1;
+    transition:
+      transform var(--dur-press) var(--ease-out),
+      opacity var(--dur-press) var(--ease-out);
+  }
+  .swap > [data-hidden='true'] {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  /* A mordida da confirmação: uma vez, sem laço. */
+  .arrive {
+    transition:
+      transform 420ms var(--ease-out),
+      opacity 240ms var(--ease-out);
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.9) rotate(-8deg);
+    }
   }
 
   /* Ação por teclado não anima. */
-  :root[data-input='keyboard'] :is(.sheet, .menu, .pressable),
+  :root[data-input='keyboard'] :is(.sheet, .menu, .pressable, .cart-bar, .notice, .swap > *),
   :root[data-input='keyboard'] .sheet::backdrop {
     transition: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pressable:active {
+    .pressable:active,
+    .cart-bar:active,
+    .swap > [data-hidden='true'] {
       transform: none;
+    }
+    .cart-bar,
+    .notice,
+    .arrive {
+      transition: opacity 120ms var(--ease-out);
+      @starting-style {
+        transform: none;
+      }
     }
     .menu,
     .menu:popover-open {
