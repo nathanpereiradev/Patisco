@@ -1,4 +1,4 @@
-import { categorySlugs, normalizeSearchText } from '@patisco/shared'
+import { categorySlugs, isReservedStoreSlug, normalizeSearchText } from '@patisco/shared'
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { applySeed } from './helpers'
@@ -39,6 +39,11 @@ describe('seed', () => {
     await applySeed()
     expect(await countRows()).toEqual(before)
     expect(before.every((total) => Number(total) > 0)).toBe(true)
+  })
+
+  it('nenhuma loja usa um endereço reservado do app', async () => {
+    const { results } = await env.DB.prepare('SELECT slug FROM stores').all<{ slug: string }>()
+    expect(results.map((row) => row.slug).filter(isReservedStoreSlug)).toEqual([])
   })
 
   it('mantém os textos normalizados coerentes', async () => {

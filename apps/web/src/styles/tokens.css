@@ -1,0 +1,79 @@
+/* Fonte de verdade: DESIGN.md, seção Tokens CSS. Mudança de token começa lá. */
+:root {
+  color-scheme: light;
+  --bg: #FAF6F0;
+  --surface: #FFFFFF;
+  --surface-2: #F3EBE0;
+  --text: #231B17;
+  --text-muted: #6B5D54;
+  --border: #E4D9CC;
+  --border-strong: #8C7B70;
+  --brand: #D64D2F;
+  --action: #C24327;
+  --action-hover: #A93820;
+  --on-action: #FFFFFF;
+  --honey: #E4A63A;
+  --on-honey: #231B17;
+  --natural: #2D6A4F;
+  --natural-soft: #E3EFE7;
+  --danger: #A3223A;
+  --focus: #231B17;
+  --scrim: rgb(35 27 23 / 0.48);
+  --shadow-float: 0 8px 24px rgb(35 27 23 / 0.12);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161210;
+  --surface: #211B18;
+  --surface-2: #2C2420;
+  --text: #F5EDE4;
+  --text-muted: #B5A598;
+  --border: #3A302B;
+  --border-strong: #8A7A6F;
+  --brand: #D64D2F;
+  --action: #F0785A;
+  --action-hover: #F59078;
+  --on-action: #161210;
+  --honey: #E4A63A;
+  --on-honey: #231B17;
+  --natural: #7DBE9C;
+  --natural-soft: #1F3329;
+  --danger: #F28B9B;
+  --focus: #F5EDE4;
+  --scrim: rgb(0 0 0 / 0.6);
+  --shadow-float: 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    color-scheme: dark;
+    --bg: #161210;
+    --surface: #211B18;
+    --surface-2: #2C2420;
+    --text: #F5EDE4;
+    --text-muted: #B5A598;
+    --border: #3A302B;
+    --border-strong: #8A7A6F;
+    --brand: #D64D2F;
+    --action: #F0785A;
+    --action-hover: #F59078;
+    --on-action: #161210;
+    --honey: #E4A63A;
+    --on-honey: #231B17;
+    --natural: #7DBE9C;
+    --natural-soft: #1F3329;
+    --danger: #F28B9B;
+    --focus: #F5EDE4;
+    --scrim: rgb(0 0 0 / 0.6);
+    --shadow-float: 0 8px 24px rgb(0 0 0 / 0.4);
+  }
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 160ms;
+  --dur-menu: 180ms;
+  --dur-sheet: 360ms;
+}

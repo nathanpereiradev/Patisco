@@ -202,16 +202,21 @@ A preferência fica em `localStorage`, na chave `patisco-theme`. Um script curto
 
 ```html
 <script>
-  try {
-    var t = localStorage.getItem('patisco-theme');
-    document.documentElement.dataset.theme = t === 'dark' || t === 'auto' ? t : 'light';
-  } catch (e) {
-    document.documentElement.dataset.theme = 'light';
-  }
+  (function () {
+    var theme = 'light'
+    try {
+      var saved = localStorage.getItem('patisco-theme')
+      if (saved === 'dark' || saved === 'auto') theme = saved
+    } catch (e) {}
+    document.documentElement.dataset.theme = theme
+    if (theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+      document.querySelector('meta[name="theme-color"]').content = '#161210'
+    }
+  })()
 </script>
 ```
 
-A `<meta name="theme-color">` acompanha o `--bg` em uso. A troca de tema não é animada.
+A `<meta name="theme-color">` acompanha o `--bg` em uso: o script acima acerta a primeira pintura e o app, as trocas seguintes. São os únicos hexadecimais fora de `tokens.css`, com o manifest do PWA. A troca de tema não é animada.
 
 ### Contraste medido (WCAG 2)
 
@@ -318,7 +323,10 @@ Conjunto autoral, em grade de 24px, traço de 1,5px, pontas redondas e `currentC
 | Cão | Cabeça de frente com uma orelha caída |
 | Gato | Cabeça de frente com orelhas em ponta e bigode |
 
-Os SVGs autorais entram junto com a interface. Ícone sem texto ao lado precisa de nome acessível.
+Os seis ficam em [`apps/web/src/icons`](apps/web/src/icons/index.tsx). Ícone sem texto ao lado precisa de nome acessível.
+
+### Produto e loja sem foto
+Bloco chapado com o desenho autoral da categoria, na mesma proporção da foto: mel em bolos, terracota em petiscos, verde suave em alimentação natural e superfície 2 em ração. Nunca quadrado cinza nem ícone de imagem quebrada. Se a foto real falhar, o bloco volta.
 
 ### Estados vazios e carregamento
 Vazio diz o que houve e oferece uma ação. O esqueleto tem o tamanho exato do conteúdo final e não brilha.

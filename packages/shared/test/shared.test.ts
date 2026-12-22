@@ -4,11 +4,13 @@ import {
   discountPercent,
   errorResponseSchema,
   idSchema,
+  isReservedStoreSlug,
   listProductsQuerySchema,
   listStoresQuerySchema,
   normalizeSearchText,
   paginationMetaSchema,
   productOptionGroupSchema,
+  reservedStoreSlugs,
   slugSchema,
 } from '../src/index'
 
@@ -41,6 +43,12 @@ describe('valores básicos', () => {
 })
 
 describe('regras puras', () => {
+  it('reserva para o app os endereços das telas', () => {
+    expect(isReservedStoreSlug('ofertas')).toBe(true)
+    expect(isReservedStoreSlug('rabo-de-nuvem')).toBe(false)
+    for (const slug of reservedStoreSlugs) expect(slugSchema.safeParse(slug).success).toBe(true)
+  })
+
   it('normaliza acento, caixa e espaços', () => {
     expect(normalizeSearchText('  Ração   de SALMÃO ')).toBe('racao de salmao')
   })
